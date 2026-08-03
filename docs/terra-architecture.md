@@ -1,6 +1,6 @@
 # Terra 아키텍처 설계 v0.3
 
-> **문서 지위:** [`terra-develop-proposal.md`](terra-develop-proposal.md)(개발 기획서)의 하위 설계 문서. `chofam-terra-proposal.md`(연구 보고서)는 개념 배경이다. [기획서 검토 의견](terra-proposal-review.md)의 지적을 설계로 해소한다.
+> **문서 지위:** [`terra-develop-proposal.md`](terra-develop-proposal.md)(개발 기획서)의 하위 설계 문서. [기획서 검토 의견](terra-proposal-review.md)의 지적을 설계로 해소한다.
 > **기준일:** 2026-08-03, Asia/Seoul
 > **상태:** 설계 초안, 구현 착수 전
 > **범위:** 내부 관측(피드백·모니터링) MVP. 외부 공개 통계 관측(S1)은 확장 방향만 기술
