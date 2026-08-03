@@ -1,4 +1,4 @@
-# Terra 아키텍처 설계 v0.2
+# Terra 아키텍처 설계 v0.3
 
 > **문서 지위:** [`terra-develop-proposal.md`](terra-develop-proposal.md)(개발 기획서)의 하위 설계 문서. `chofam-terra-proposal.md`(연구 보고서)는 개념 배경이다. [기획서 검토 의견](terra-proposal-review.md)의 지적을 설계로 해소한다.
 > **기준일:** 2026-08-03, Asia/Seoul
@@ -9,6 +9,7 @@
 |---|---|
 | v0.1 | 최초 작성 — 제품 가정(S1 외부 관측 MVP), 불변 조건, 컨테이너 구성, 데이터 모델 |
 | v0.2 | 개발 기획서 확정 반영 — 제품 가정을 확정 정의로 대체, **내부 관측(S2)을 MVP로 승격**, 피드백 환류 경로 추가. S1은 확장으로 이동 |
+| v0.3 | [아키텍처 검토](terra-architecture-review.md) 반영 — 익명화→가명처리(재식별 금지) 정정, `repo_aggregate` 원천 추가, 환류를 Bus 이벤트 발행으로 일원화, 지연 이벤트 마감 규칙 D-7 편입 |
 
 ## 1. 제품 정의 (확정)
 
@@ -30,14 +31,14 @@ v0.1의 잠정 가정은 개발 기획서로 대체되었다.
 | I-3 | 관측 실행은 재현 가능하다 — 동일 입력 스냅샷·동일 지표 버전이면 동일 결과(runHash) | afo 배분 엔진과 동일 관례 |
 | I-4 | 지표 정의는 불변 버전으로 관리한다. 정의 변경은 새 버전이며 과거 실행의 소급 재해석을 금지한다 | Indicator Registry(§3) |
 | I-5 | 추정치를 사실처럼 표현하지 않는다. 모든 Finding·경고는 신뢰 등급과 해석상 주의점을 동반한다 | Finding Builder에서 강제 |
-| I-6 | 개인 식별 지표를 산출·저장하지 않는다. 수신은 익명·집계 가능한 이벤트만, 산출은 최소 집계 단위 이상만 | 개발 기획서 §5 (P-1~P-4). 원천 저장소의 기존 경계(afo 비식별, mentor 무프로파일링)가 관측 요구보다 우선 |
+| I-6 | 개인 식별 지표를 산출·저장하지 않는다. 수신 이벤트는 **가명처리**된 것만 — 참여자는 society가 발급한 안정 가명 ID로만 표기되고, terra는 실명 매핑을 보유·요청하지 않으며 재식별을 금지한다. 산출은 최소 집계 단위 이상만 | 개발 기획서 §5 (P-1~P-4), 검토 1. 재참여율 등 참여자 연결 지표는 가명 ID로 계산한다. 가명 ID 발급·순환 정책은 이벤트 스키마(D-3)의 일부. 원천 저장소의 기존 경계(afo 비식별, mentor 무프로파일링)가 관측 요구보다 우선 |
 
 ## 3. 컨테이너 구성
 
 ```mermaid
 flowchart LR
     subgraph Sources["원천 (레포 내)"]
-        BUS["society Federation Bus\n(익명화 이벤트: 전이·참여·평가)"]
+        BUS["society Federation Bus\n(가명처리 이벤트: 전이·참여·평가)"]
         AGG["저장소 집계 제공\n(afo·mentor·ethos·a_guild)"]
         PUB["공개 통계·보고서\n(S1 확장 — 비추진)"]
     end
@@ -52,7 +53,7 @@ flowchart LR
         REP["Report & Alert Generator\n(주기 리포트·임계 경고)"]
     end
 
-    OUT["society 피드백 채널\n(리포트·경고 게시)"]
+    OUT["society Federation Bus\n(환류 이벤트 발행 →\nsociety Messaging이 구독해 채널 게시)"]
 
     BUS --> ING
     AGG --> ING
@@ -69,13 +70,13 @@ flowchart LR
 
 | 컨테이너 | 책임 | 하지 않는 것 |
 |---|---|---|
-| **Ingest Adapters** | 원천별 수신·정규화. 이벤트 ID 멱등 처리(a_guild Inbox 관례) | 출처 없는 값 통과(I-2), 메시지 본문 수신(I-6) |
+| **Ingest Adapters** | 원천별 수신·정규화. 이벤트 ID 멱등 처리(a_guild Inbox 관례) | 출처 없는 값 통과(I-2), 메시지 본문·실명 수신(I-6) |
 | **Source Store** | 출처 증적 — 내부: 발행 저장소·이벤트 ID·수신 시각·페이로드 해시 / 외부(S1): 기관·문서·URL·확인일 | 원문 재배포 |
 | **Observation Store** | 정규화된 관측치. 모든 행이 Source FK 필수 | 파생 수치 저장(파생은 Computation의 몫) |
 | **Indicator Registry** | 지표의 정의식·해석 규칙·필요 이벤트·최소 집계 단위를 불변 버전으로 보관 | 계산(정의와 실행의 분리) |
 | **Computation Engine** | 지표 버전 + 관측치 스냅샷 → 결정론적 계산, runHash 기록 | LLM 호출(I-1), 정의 즉석 수정(I-4) |
 | **Finding Builder** | 계산 결과에 원인 귀속·교차 연결·신뢰 등급·주의점 결합, 개인 지목·소집계 노출 검증 | 수치 생성(수치는 계산 결과 참조만) |
-| **Report & Alert Generator** | 실행 단위 리포트 산출, 임계 조건 평가·경고 발행, society 채널 게시 | 자동 조치(경고는 전달까지, 조치는 인간) |
+| **Report & Alert Generator** | 실행 단위 리포트 산출, 임계 조건 평가, 환류 이벤트(리포트·경고)의 Federation Bus 발행 | 자동 조치(경고는 전달까지, 조치는 인간), society 메시징 직접 쓰기(게시는 society Messaging의 구독으로 수행, 검토 3) |
 
 배포 형태는 MVP에서 단일 프로세스 + 단일 DB로 충분하다. afo의 "결정론적 도메인 코어 우선, 코어는 무엇에도 의존하지 않음" 구조를 따른다.
 
@@ -92,9 +93,9 @@ erDiagram
     FINDING ||--o{ DELIVERY : published_as
 
     SOURCE {
-        string kind "federation_event | public_doc(S1)"
+        string kind "federation_event | repo_aggregate | public_doc(S1)"
         string publisher "발행 저장소 또는 기관"
-        string event_id "내부: 연합 이벤트 ID"
+        string event_id "이벤트 ID 또는 집계 제출 ID"
         string content_hash "페이로드·원문 해시"
         date received_at
     }
@@ -119,13 +120,15 @@ erDiagram
     }
     DELIVERY {
         string kind "periodic_report | threshold_alert"
-        string channel_ref "society 채널 참조"
+        string bus_event_id "발행한 환류 이벤트 ID"
+        string channel_ref "게시 대상 채널 참조"
     }
 ```
 
 - `OBSERVATION.source_id NOT NULL`이 I-2의 스키마 강제다.
 - `FINDING.narrative`에 등장하는 수치는 `COMPUTATION` 참조로만 삽입한다(I-1).
-- `DELIVERY`는 환류의 증적이다 — 어떤 Finding이 언제 어느 채널로 나갔는지 추적한다.
+- `DELIVERY`는 환류의 발행 증적이다 — 어떤 Finding이 어떤 Bus 이벤트로 발행되어 어느 채널을 대상으로 했는지 추적한다. 게시 자체는 society Messaging의 소관이다.
+- `COMPUTATION_RUN.input_snapshot`은 마감 규칙(D-7) 결정 전까지 "마감 시각까지 수신분"으로 정의한다. 지연 도착분의 처리(정정 실행)는 D-7.
 
 ## 5. MVP 지표
 
@@ -140,6 +143,7 @@ erDiagram
 | D-1 | ~~개발 기획서 작성 여부~~ | **해소** — `terra-develop-proposal.md` v0.1 작성 | — |
 | D-2 | 기술 스택 | 미확정 (생태계는 TypeScript 우세) | 구현 착수 시 |
 | D-3 | 연합 이벤트 스키마 | 미확정 | society 아키텍처 확정 시점 (society 미결 대장 D-6과 동일 항목) |
-| D-4 | 임계 경고 조건의 등록·승인 주체 | 미확정 | T-M4 착수 전 |
+| D-4 | 임계 경고 조건의 등록·승인 주체와 반복 억제 규칙(dedup·쿨다운) | 미확정 (검토 5 병합) | T-M4 착수 전 |
 | D-5 | 저장소별 집계 제공 계약 (afo·mentor·ethos·a_guild) | 미확정 | T-M4 착수 전, 각 저장소 합의 |
 | D-6 | S1 확장 시 원문 스냅샷 보관·저작권 경계 | 해시만 저장으로 시작 | S1 착수 시 법률 검토 |
+| D-7 | 입력 스냅샷 마감 규칙과 지연 이벤트 정정 처리 | 미확정 — 잠정: 마감 시각(watermark) 고정, 지연분은 다음 실행의 정정으로 처리·이력 명시(검토 4) | 이벤트 스키마(D-3)와 함께 결정 |
