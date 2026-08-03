@@ -10,3 +10,4 @@ CHOFAM 생태계의 피드백·모니터링 시스템. 연합 이벤트를 관�
 | [아키텍처 설계](docs/terra-architecture.md) | 불변 조건, 컨테이너 구성, 데이터 모델 |
 | [기획서 검토 의견](docs/terra-proposal-review.md) | 문서 결함, 기획서로서의 공백, 데이터 현실성 검토 (검토 시점 기록) |
 | [아키텍처 검토 의견](docs/terra-architecture-review.md) | 익명화·연결 지표 모순 등 지적과 반영 상태 |
+| [스키마 검토 의견](docs/terra-schema-review.md) | 연결 지표·교차 연결이 스키마에서 성립하는지 검증과 반영 상태 |

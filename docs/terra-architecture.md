@@ -1,4 +1,4 @@
-# Terra 아키텍처 설계 v0.3
+# Terra 아키텍처 설계 v0.4
 
 > **문서 지위:** [`terra-develop-proposal.md`](terra-develop-proposal.md)(개발 기획서)의 하위 설계 문서. [기획서 검토 의견](terra-proposal-review.md)의 지적을 설계로 해소한다.
 > **기준일:** 2026-08-03, Asia/Seoul
@@ -10,6 +10,7 @@
 | v0.1 | 최초 작성 — 제품 가정(S1 외부 관측 MVP), 불변 조건, 컨테이너 구성, 데이터 모델 |
 | v0.2 | 개발 기획서 확정 반영 — 제품 가정을 확정 정의로 대체, **내부 관측(S2)을 MVP로 승격**, 피드백 환류 경로 추가. S1은 확장으로 이동 |
 | v0.3 | [아키텍처 검토](terra-architecture-review.md) 반영 — 익명화→가명처리(재식별 금지) 정정, `repo_aggregate` 원천 추가, 환류를 Bus 이벤트 발행으로 일원화, 지연 이벤트 마감 규칙 D-7 편입 |
+| v0.4 | [스키마 검토](terra-schema-review.md) 반영 — OBSERVATION에 차원(`subject_ref`)·단위 추가, COMPUTATION–FINDING·FINDING–DELIVERY를 N:M으로 정정, 입력 매니페스트 명시, D-8 편입 |
 
 ## 1. 제품 정의 (확정)
 
@@ -88,9 +89,9 @@ erDiagram
     INDICATOR ||--o{ INDICATOR_VERSION : versions
     INDICATOR_VERSION ||--o{ COMPUTATION : computed_by
     OBSERVATION }o--o{ COMPUTATION : inputs
-    COMPUTATION ||--o{ FINDING : grounds
+    COMPUTATION }o--o{ FINDING : grounds
     COMPUTATION_RUN ||--o{ COMPUTATION : contains
-    FINDING ||--o{ DELIVERY : published_as
+    FINDING }o--o{ DELIVERY : published_in
 
     SOURCE {
         string kind "federation_event | repo_aggregate | public_doc(S1)"
@@ -102,7 +103,9 @@ erDiagram
     OBSERVATION {
         string metric
         string value
+        string unit "단위 (결정론 계산 입력 요건)"
         string period
+        string subject_ref "차원: 가명 ID·파티·길드 등 (선택)"
         string source_id "FK, NOT NULL (I-2)"
     }
     INDICATOR_VERSION {
@@ -126,8 +129,10 @@ erDiagram
 ```
 
 - `OBSERVATION.source_id NOT NULL`이 I-2의 스키마 강제다.
-- `FINDING.narrative`에 등장하는 수치는 `COMPUTATION` 참조로만 삽입한다(I-1).
-- `DELIVERY`는 환류의 발행 증적이다 — 어떤 Finding이 어떤 Bus 이벤트로 발행되어 어느 채널을 대상으로 했는지 추적한다. 게시 자체는 society Messaging의 소관이다.
+- `OBSERVATION.subject_ref`는 이벤트 유래 관측치의 차원(가명 ID·파티 ID·길드 ID 등)이다([스키마 검토](terra-schema-review.md) 1) — 재참여율 등 연결 지표와 길드·파티 단위 절단의 입력이 된다. 집계 관측치는 차원 없이 저장한다. 가명 ID 형식은 이벤트 스키마(D-3), 보존 기간은 D-8.
+- `OBSERVATION }o--o{ COMPUTATION`은 구현 시 **불변 입력 매니페스트**(계산별 관측치 ID 목록, append-only)로 실체화하며, runHash 산출에 매니페스트가 포함된다(스키마 검토 4) — 어떤 관측치가 입력이었는지 항상 재구성 가능해야 I-3이 감사 가능한 주장이 된다.
+- `FINDING`은 복수 계산에 근거할 수 있다(N:M, 스키마 검토 2) — 교차 연결 Finding의 근거 집합. `FINDING.narrative`에 등장하는 수치는 이 근거 집합의 `COMPUTATION` 참조로만 삽입한다(I-1).
+- `DELIVERY`는 환류의 발행 증적이다 — 리포트 1건이 여러 Finding을 담고, 같은 Finding이 리포트와 경고 양쪽에 실릴 수 있다(N:M, 스키마 검토 3). 어떤 Bus 이벤트로 발행되어 어느 채널을 대상으로 했는지 추적하며, 게시 자체는 society Messaging의 소관이다.
 - `COMPUTATION_RUN.input_snapshot`은 마감 규칙(D-7) 결정 전까지 "마감 시각까지 수신분"으로 정의한다. 지연 도착분의 처리(정정 실행)는 D-7.
 
 ## 5. MVP 지표
@@ -147,3 +152,4 @@ erDiagram
 | D-5 | 저장소별 집계 제공 계약 (afo·mentor·ethos·a_guild) | 미확정 | T-M4 착수 전, 각 저장소 합의 |
 | D-6 | S1 확장 시 원문 스냅샷 보관·저작권 경계 | 해시만 저장으로 시작 | S1 착수 시 법률 검토 |
 | D-7 | 입력 스냅샷 마감 규칙과 지연 이벤트 정정 처리 | 미확정 — 잠정: 마감 시각(watermark) 고정, 지연분은 다음 실행의 정정으로 처리·이력 명시(검토 4) | 이벤트 스키마(D-3)와 함께 결정 |
+| D-8 | 가명 관측치 보존 기간 | 미확정 — 집계 후 원본 폐기 여부 포함([스키마 검토](terra-schema-review.md) 5) | 가명 ID 순환 정책(D-3)과 함께 결정 |
