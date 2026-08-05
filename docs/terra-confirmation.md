@@ -1,5 +1,6 @@
-# Terra 기획서·아키텍처 확정 결정서 v1.1
+# Terra 기획서·아키텍처 확정 결정서 v1.2
 
+> **v1.2 정정:** chofam에 [ANS·A2A 인프라 설계](../../chofam/docs/ans-a2a-design.md)가 이미 확정돼 있었다. terra에 미치는 영향은 **ANS 이름 `terra.observer.v1` 부여**와 **1차에는 ANS에 런타임 의존하지 않는다**(고정 목록) 둘뿐이다 — §7의 수신 계약과 skill 범위는 그대로다.
 > **v1.1 개정:** **society와의 소통은 A2A(Agent2Agent)로 한다**는 결정을 반영한다 — §7. **수신 계약 `society.event/1.0`은 바뀌지 않고, 전달 방식만 바뀐다**(폴링 → A2A 수신). terra에게는 오히려 경계가 깨끗해지는 변경이다.
 > **이 문서의 성격:** terra의 미결 결정 대장(아키텍처 §6)을 처리하고 개발 기획서와 아키텍처를 **v1.0으로 승격**한다. terra는 society 이벤트의 소비자이므로, 확정은 [society 확정 결정서](../../society/docs/society-confirmation.md)에 종속된다.
 > **기준일:** 2026-08-05, Asia/Seoul
@@ -159,6 +160,8 @@ terra는 미구현이므로 **처음부터 A2A로 만든다** — 이전 방식�
 |---|---|---|
 | 이벤트 수신 | 서버 | T-M1 |
 | 리포트 조회 | 서버 | T-M3 |
+
+**ANS 이름은 `terra.observer.v1`이다**([ANS 설계 §11.5](../../chofam/docs/ans-a2a-design.md)). 단 **1차에는 ANS를 런타임 경로로 쓰지 않는다** — ANS는 GCP에 있고 1차는 자체 서버이므로, society는 배포 설정의 고정 목록으로 terra endpoint를 안다(§11.4). 등재는 병행하되 의존하지 않는다.
 
 **계산·정정은 skill로 노출하지 않는다.** 외부에서 실행을 유발할 수 있게 되면 I-3(재현성)의 실행 이력이 society 쪽 요청에 좌우된다. 계산은 terra 내부의 주기 실행으로만 일어난다.
 
