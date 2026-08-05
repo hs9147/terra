@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { normalize, validate } from '../src/core/contract/validate.js'
+import { canonical, payloadHash } from '../src/core/contract/hash.js'
+import { NORMAL, VIOLATIONS, normalAll, stripUndefined } from './fixtures.js'
+
+describe('화이트리스트 검증 — 정상분', () => {
+  it('5종이 모두 통과한다', () => {
+    for (const e of normalAll()) {
+      const verdict = validate(e)
+      expect(verdict.ok, `${e['type']}: ${JSON.stringify(verdict)}`).toBe(true)
+    }
+  })
+})
+
+describe('화이트리스트 검증 — 위반분', () => {
+  for (const v of VIOLATIONS) {
+    it(`${v.name} → ${v.code}`, () => {
+      const verdict = validate(v.build())
+      expect(verdict.ok).toBe(false)
+      if (verdict.ok) return
+      expect(verdict.rejections.map((r) => r.code)).toContain(v.code)
+    })
+  }
+
+  it('거부 결과에 값이 담기지 않는다', () => {
+    const e = NORMAL.membership()
+    ;(e['data'] as Record<string, unknown>)['realName'] = '홍길동'
+    const verdict = validate(e)
+    expect(verdict.ok).toBe(false)
+    // 위반 페이로드에는 정의상 본문·실명이 들어 있다. 필드명만 나가야 한다.
+    expect(JSON.stringify(verdict)).not.toContain('홍길동')
+    if (!verdict.ok) expect(verdict.rejections[0]!.field).toBe('data.realName')
+  })
+})
+
+describe('알려진 dataschema 집합', () => {
+  it('전환기에는 복수 값을 허용한다', () => {
+    const old = { ...NORMAL.transition(), dataschema: 'society.event/1.0' }
+    const next = { ...NORMAL.transition(), dataschema: 'society.event/1.1' }
+    const opts = { knownDataschemas: ['society.event/1.0', 'society.event/1.1'] }
+    expect(validate(old, opts).ok).toBe(true)
+    expect(validate(next, opts).ok).toBe(true)
+  })
+
+  it('집합 밖은 무시하지 않고 거부한다', () => {
+    const verdict = validate({ ...NORMAL.transition(), dataschema: 'society.event/1.1' })
+    expect(verdict.ok).toBe(false)
+  })
+})
+
+describe('정규화', () => {
+  it('scores를 정렬한다 — 순서 무작위는 검증할 수 없으므로 순서를 없앤다', () => {
+    const verdict = validate(NORMAL.evaluation())
+    expect(verdict.ok).toBe(true)
+    if (!verdict.ok) return
+    expect(normalize(verdict.envelope)['scores']).toEqual([3, 4, 5])
+  })
+
+  it('해시는 정규화 전 값으로 계산한다 — 증적은 도착한 것을 가리켜야 한다', () => {
+    const e = NORMAL.evaluation()
+    const before = payloadHash(e['data'])
+    const verdict = validate(e)
+    expect(verdict.ok).toBe(true)
+    if (!verdict.ok) return
+    const sorted = normalize(verdict.envelope)
+    expect(payloadHash(sorted)).not.toBe(before)
+    expect(payloadHash(e['data'])).toBe(before)
+  })
+})
+
+describe('정규 직렬화', () => {
+  it('키 순서가 달라도 같은 해시다', () => {
+    expect(canonical({ a: 1, b: 2 })).toBe(canonical({ b: 2, a: 1 }))
+  })
+
+  it('배열 순서는 보존한다', () => {
+    expect(canonical([1, 2])).not.toBe(canonical([2, 1]))
+  })
+})
+
+describe('consult 픽스처', () => {
+  it('subject 키 자체가 없다', () => {
+    expect('subject' in stripUndefined(NORMAL.consult())).toBe(false)
+  })
+})
