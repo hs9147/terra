@@ -32,7 +32,9 @@ T-5(계산 엔진)는 society M1 가동을 기다린다.
 
 | 문서 | 내용 |
 |---|---|
-| [**업무지시서**](docs/work-order.md) | **실행 단위 · 착수 조건 · 완료 기준 · 차단 관계** |
+| [**업무지시서**](docs/work-order.md) | **실행 단위 · 착수 조건 · 완료 기준 · 차단 관계.** §7에 회신 대기 항목과 그때까지 쓰는 가정 |
+| 질의–답변 ([1](docs/work-order-inquiry.md)·[2](docs/work-order-inquiry-2.md)·[3](docs/work-order-inquiry-3.md) / [답1](docs/work-order-answer.md)·[답2](docs/work-order-answer-2.md)) | 계약이 선 경위. 수신 계약 전문(`whitelist/1.1`)은 답변서 §Q-1이 정본이다 |
+| [집계 제공 요구서](docs/aggregate-request.md) | **D-5** — a_guild·ethos·mentor·afo에 요구하는 집계 8건과 회신 기록 |
 | [**확정 결정서**](docs/terra-confirmation.md) | **v1.0 확정 근거** — 미결 대장 7건 처리, 수신 계약, 마감 규칙. **T-M1은 society M1과 동시 착수** |
 | [개발 기획서 v1.0](docs/terra-develop-proposal.md) | 제품 정의, 기능, 내부 지표, 프라이버시 불변 조건, MVP 로드맵 |
 | [아키텍처 설계 v1.0](docs/terra-architecture.md) | 불변 조건, 컨테이너 구성, 데이터 모델 |

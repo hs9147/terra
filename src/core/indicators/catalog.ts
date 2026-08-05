@@ -186,16 +186,37 @@ export const CATALOG: IndicatorDef[] = [
   },
 ]
 
-/** 아직 등록하지 않은 것과 그 이유. 빠뜨린 것과 뺀 것을 구분하기 위해 남긴다. */
-export const DEFERRED: Array<{ name: string; reason: string }> = [
+/**
+ * 아직 등록하지 않은 것과 그 이유. 빠뜨린 것과 뺀 것을 구분하기 위해 남긴다.
+ *
+ * `awaiting`은 무엇이 오면 등록되는지다 — D-5 항목은 `docs/aggregate-request.md`의
+ * 집계 키를 가리킨다. 거절 회신이 오면 이유를 그 회신으로 바꿔 남긴다.
+ */
+export const DEFERRED: Array<{ name: string; reason: string; awaiting: string }> = [
   {
     name: '검수 반려율',
-    reason: '어떤 전이가 반려인지 정해지지 않았다 — 유효 전이 쌍 회신 대기(R3-7).',
+    reason: '어떤 전이가 반려인지 정해지지 않았다 — 추측으로 등록하면 지표가 조용히 틀린다.',
+    awaiting: 'society: 유효 전이 쌍 (3차 재질의 R3-7)',
   },
-  { name: '정산 분포·정산 증적(afo)', reason: 'afo 집계 제공 계약(D-5). T-8.' },
-  { name: '작품 등록 수·무단 사용 사건(a_guild)', reason: 'a_guild 집계 제공 계약(D-5). T-8.' },
   {
-    name: '자문 이용률의 mentor·ethos 교차',
-    reason: 'society 이벤트만으로는 하한까지다. 집계 제공 계약(D-5) 후 정밀도가 올라간다.',
+    name: '정산 분포',
+    reason: 'society 이벤트에 금액이 없다. 정산 증적 완결률은 evidenceAttached로 이미 계산된다.',
+    awaiting: 'afo: settlement.amount_buckets (D-5)',
+  },
+  {
+    name: '작품 등록 수·무단 사용 사건 추이',
+    reason: 'society 이벤트에 창작·권리 축이 없다.',
+    awaiting: 'a_guild: work.registered · infringement.detected · infringement.resolved (D-5)',
+  },
+  {
+    name: '자문 응답 시간',
+    reason: 'society의 agent.consult에는 응답 시간이 없다.',
+    awaiting: 'ethos·mentor: consult.response_time (D-5)',
+  },
+  {
+    name: '자문 이용률의 교차 검증',
+    reason:
+      'society 이벤트만으로는 하한까지다 — 파티 밖 경로의 자문이 발행되지 않으면 관측되지 않는다.',
+    awaiting: 'ethos·mentor: consult.responses (D-5)',
   },
 ]
