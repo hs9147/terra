@@ -10,6 +10,7 @@
     "build": "tsc",
     "start": "node dist/server/index.js",
     "migrate": "tsx src/infra/migrate.ts",
+    "registry:sync": "tsx src/infra/registry.ts",
     "dev": "tsx src/server/index.ts",
     "test": "vitest run",
     "test:db": "scripts/test-db.sh vitest run"
