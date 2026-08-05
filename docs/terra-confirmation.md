@@ -1,5 +1,6 @@
-# Terra 기획서·아키텍처 확정 결정서 v1.0
+# Terra 기획서·아키텍처 확정 결정서 v1.1
 
+> **v1.1 개정:** **society와의 소통은 A2A(Agent2Agent)로 한다**는 결정을 반영한다 — §7. **수신 계약 `society.event/1.0`은 바뀌지 않고, 전달 방식만 바뀐다**(폴링 → A2A 수신). terra에게는 오히려 경계가 깨끗해지는 변경이다.
 > **이 문서의 성격:** terra의 미결 결정 대장(아키텍처 §6)을 처리하고 개발 기획서와 아키텍처를 **v1.0으로 승격**한다. terra는 society 이벤트의 소비자이므로, 확정은 [society 확정 결정서](../../society/docs/society-confirmation.md)에 종속된다.
 > **기준일:** 2026-08-05, Asia/Seoul
 
@@ -111,3 +112,64 @@ society가 **순환하지 않기로** 결정했다. terra 아키텍처 I-6은 �
 | [아키텍처 설계](terra-architecture.md) | v0.3 (초안) | **v1.0 (확정)** |
 | [기획서 검토 의견](terra-proposal-review.md) | — | 검토 시점 기록으로 보존 (소급 수정하지 않음) |
 | [아키텍처 검토 의견](terra-architecture-review.md) | — | 동일 |
+
+---
+
+## 7. A2A 채택 (v1.1)
+
+**결정: society와의 소통은 A2A(Agent2Agent)로 한다.** 근거와 전체 판단은 [society 확정 결정서 §9](../../society/docs/society-confirmation.md). terra 관점에서 달라지는 것만 적는다.
+
+A2A 현황: **v1.0.1**(2026-05), 2025-06 Linux Foundation 이관, 전송 바인딩 3종(JSON-RPC 2.0 · gRPC · HTTP+JSON/REST). Agent Card는 `/.well-known/agent-card.json`.
+
+### 7.1 수신 계약은 바뀌지 않는다
+
+**§2의 `society.event/1.0`은 그대로다.** CloudEvents 1.0 봉투, 5종 이벤트, 가명 ID 규약 — 전부 유지된다. 바뀌는 것은 **그 봉투가 어떻게 도착하는가**뿐이다.
+
+| | 이전 (결정서 v1.0) | **v1.1** |
+|---|---|---|
+| 전달 | terra가 society Outbox를 **폴링** | society Outbox 워커가 terra에 **A2A `message/send`** |
+| 원자성 | society의 Outbox | **변경 없음** — Outbox는 유지된다 |
+| 멱등 | 봉투 `id`(UUID v7) | **변경 없음** |
+| 봉투 위치 | — | A2A 메시지의 `DataPart` 페이로드 |
+
+**terra에게 이 변경은 이득이다.** 폴링 방식은 terra가 society의 저장소를 들여다봐야 했다 — 개발 기획서 §2가 terra를 "이벤트 구독자"로 규정한 것과 어긋나는 결합이었다. A2A 수신으로 바뀌면 **terra는 society DB를 알 필요가 없다.**
+
+**중요:** society가 Outbox를 A2A로 **대체하지 않고 유지**했다는 점을 확인한다. 대체했다면 dual-write가 되어 전이는 커밋됐는데 이벤트가 유실되는 경로가 생긴다. terra I-2("출처 없는 관측치는 저장하지 않는다")는 이벤트가 도착한 것만 다루므로 유실을 감지하지 못한다 — **유실 방지는 전적으로 society의 Outbox에 의존한다.**
+
+### 7.2 마감 규칙(D-7)에 미치는 영향
+
+**없다.** §4의 watermark 마감은 `time`을 기준으로 하고 UUID v7이 시간 정렬을 보장한다. 전달 방식이 폴링이든 푸시든 그 전제는 그대로다.
+
+다만 **지연 도착의 성격이 바뀐다.** 폴링에서는 terra가 늦게 가져오는 것이었고, 푸시에서는 **society Outbox 워커의 재시도**가 지연의 원인이 된다. 결과는 같다 — `W` 이후 도착분은 다음 실행의 정정으로 처리한다.
+
+### 7.3 terra는 A2A 서버이자 클라이언트다
+
+| 방향 | 역할 | 내용 |
+|---|---|---|
+| society → terra | terra가 **서버** | 이벤트 수신 (`message/send`) |
+| terra → society | terra가 **클라이언트** | 리포트·경고 환류 (`message/send`) |
+
+환류가 순수 A2A가 되면서 아키텍처 §3의 `Report & Alert Generator` 정의가 명확해진다 — "society 메시징 직접 쓰기 금지"는 유지된다. terra는 society에 **메시지를 보낼 뿐** 채널에 쓰지 않으며, 게시 여부와 대상 채널은 society Messaging이 정한다. `DELIVERY.bus_event_id`는 **발신한 A2A Task ID**를 담는 것으로 읽는다.
+
+### 7.4 terra의 Agent Card
+
+terra는 미구현이므로 **처음부터 A2A로 만든다** — 이전 방식으로 만들었다가 옮기는 비용이 없다. 카드에 올릴 skill은 T-M3까지의 범위에서 다음이 최소다.
+
+| skill | 방향 | 단계 |
+|---|---|---|
+| 이벤트 수신 | 서버 | T-M1 |
+| 리포트 조회 | 서버 | T-M3 |
+
+**계산·정정은 skill로 노출하지 않는다.** 외부에서 실행을 유발할 수 있게 되면 I-3(재현성)의 실행 이력이 society 쪽 요청에 좌우된다. 계산은 terra 내부의 주기 실행으로만 일어난다.
+
+### 7.5 A2A가 terra의 불변 조건을 지켜 주지 않는다
+
+society 결정서 §9.4와 같은 주의가 terra에도 적용된다.
+
+| 불변 조건 | A2A의 기여 | 남는 책임 |
+|---|---|---|
+| I-6 / P-1·P-2 (가명처리·본문 미수신) | **없음.** A2A는 페이로드 내용에 관여하지 않는다 | society의 발행 계약과 terra Ingest의 검증. **수신 시점에 봉투가 계약을 지키는지 확인하는 것은 terra의 몫**이다 |
+| I-2 (출처 없는 관측치 금지) | 봉투의 `source`·`id`·`time`이 그대로 Source가 된다 | 변경 없음 |
+| P-3 (원천 저장소 경계 우선) | **없음** | D-5의 집계 제공 계약에서 저장소별로 심사 |
+
+**특히 I-6.** society가 실수로 실명이나 메시지 본문을 담아 보내면 A2A는 그것을 막지 않는다. **terra Ingest에 계약 위반 이벤트의 거부 검증을 둔다** — 받아서 지우는 것이 아니라 저장 전에 거부한다. 이것이 §2의 "계약이 유일한 방어선"에 대한 terra 쪽 대응이다.

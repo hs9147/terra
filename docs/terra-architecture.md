@@ -71,13 +71,13 @@ flowchart LR
 
 | 컨테이너 | 책임 | 하지 않는 것 |
 |---|---|---|
-| **Ingest Adapters** | 원천별 수신·정규화. 이벤트 ID 멱등 처리(a_guild Inbox 관례) | 출처 없는 값 통과(I-2), 메시지 본문·실명 수신(I-6) |
+| **Ingest Adapters** | 원천별 수신·정규화. **society 이벤트는 A2A 서버로 수신**([확정 결정서 §7](terra-confirmation.md)). 이벤트 ID 멱등 처리(a_guild Inbox 관례). **계약 위반 이벤트는 저장 전에 거부** | 출처 없는 값 통과(I-2), 메시지 본문·실명 수신(I-6) |
 | **Source Store** | 출처 증적 — 내부: 발행 저장소·이벤트 ID·수신 시각·페이로드 해시 / 외부(S1): 기관·문서·URL·확인일 | 원문 재배포 |
 | **Observation Store** | 정규화된 관측치. 모든 행이 Source FK 필수 | 파생 수치 저장(파생은 Computation의 몫) |
 | **Indicator Registry** | 지표의 정의식·해석 규칙·필요 이벤트·최소 집계 단위를 불변 버전으로 보관 | 계산(정의와 실행의 분리) |
 | **Computation Engine** | 지표 버전 + 관측치 스냅샷 → 결정론적 계산, runHash 기록 | LLM 호출(I-1), 정의 즉석 수정(I-4) |
 | **Finding Builder** | 계산 결과에 원인 귀속·교차 연결·신뢰 등급·주의점 결합, 개인 지목·소집계 노출 검증 | 수치 생성(수치는 계산 결과 참조만) |
-| **Report & Alert Generator** | 실행 단위 리포트 산출, 임계 조건 평가, 환류 이벤트(리포트·경고)의 Federation Bus 발행 | 자동 조치(경고는 전달까지, 조치는 인간), society 메시징 직접 쓰기(게시는 society Messaging의 구독으로 수행, 검토 3) |
+| **Report & Alert Generator** | 실행 단위 리포트 산출, 임계 조건 평가, 환류(리포트·경고)를 **society에 A2A 클라이언트로 발신** | 자동 조치(경고는 전달까지, 조치는 인간), society 메시징 직접 쓰기 — **게시 여부와 대상 채널은 society Messaging이 정한다**(검토 3) |
 
 배포 형태는 MVP에서 단일 프로세스 + 단일 DB로 충분하다. afo의 "결정론적 도메인 코어 우선, 코어는 무엇에도 의존하지 않음" 구조를 따른다.
 
