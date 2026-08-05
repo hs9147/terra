@@ -12,19 +12,21 @@ npm test                 # DB 없이 — 코어·계약·인증만
 docker compose up        # 배포 형태: 단일 프로세스 + PG 전용 인스턴스 1개
 ```
 
+기동은 `migrate → registry:sync → start` 순이다. 둘 다 여러 번 돌아도 안전하다 — 지표 정의가 같으면 새 버전이 생기지 않는다.
+
 필요한 환경 변수는 `docker-compose.yml`에 있다. `TERRA_INGEST_TOKENS`는 쉼표로 여럿을 받는다 — 회전 90일에 7일 중첩 구간이 있다.
 
 ## 구현 상태
 
-**T-M1 수집 기반** — T-1 스캐폴딩 · T-3 Source·Observation Store · T-2 A2A 서버 + Ingest.
-T-M2 이후는 society M1 가동을 기다린다.
+**T-M1 수집 기반** (T-1·T-3·T-2)과 **T-4 Indicator Registry**.
+T-5(계산 엔진)는 society M1 가동을 기다린다.
 
 | | |
 |---|---|
-| `src/core/` | 계약 검증·해시. **인프라를 모른다** — 검사로 강제한다 |
-| `src/infra/` | 마이그레이션·저장소 |
+| `src/core/` | 계약 검증·해시·지표 정의. **인프라도 환경도 모른다** — 검사로 강제한다 |
+| `src/infra/` | 마이그레이션·저장소·지표 등록 |
 | `src/server/` | A2A JSON-RPC 서버, Agent Card, 인증 |
-| `migrations/` | 스키마. I-2는 코드가 아니라 제약이 지킨다 |
+| `migrations/` | 스키마. I-2(출처 강제)와 I-4(불변 버전)는 코드가 아니라 제약이 지킨다 |
 
 ## 문서
 

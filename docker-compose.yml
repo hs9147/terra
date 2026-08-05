@@ -33,7 +33,8 @@ services:
     ports:
       - '8080:8080'
     # tsx는 devDependency라 이미지에서 제거된다. 빌드 산출물로 실행한다.
-    command: sh -c "node dist/infra/migrate.js && npm start"
+    # 지표 등록은 기동마다 돌아도 안전하다 — 정의가 같으면 새 버전이 생기지 않는다.
+    command: sh -c "node dist/infra/migrate.js && node dist/infra/registry.js && npm start"
 
 volumes:
   terra-db:
