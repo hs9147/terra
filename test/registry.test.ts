@@ -72,8 +72,21 @@ describe('카탈로그 — 계약과의 정합', () => {
 
   it('뺀 지표는 이유와 함께 남아 있다 — 빠뜨린 것과 구분한다', () => {
     expect(DEFERRED.length).toBeGreaterThan(0)
-    for (const d of DEFERRED) expect(d.reason).not.toBe('')
+    for (const d of DEFERRED) {
+      expect(d.reason, d.name).not.toBe('')
+      // 무엇이 오면 등록되는지가 없으면 영구 보류와 구분되지 않는다.
+      expect(d.awaiting, d.name).not.toBe('')
+    }
     expect(DEFERRED.map((d) => d.name)).toContain('검수 반려율')
+  })
+
+  it('D-5 대기 항목은 4개 저장소 중 하나를 가리킨다', () => {
+    const repos = ['a_guild', 'ethos', 'mentor', 'afo']
+    const d5 = DEFERRED.filter((d) => d.awaiting.includes('(D-5)'))
+    expect(d5.length).toBeGreaterThan(0)
+    for (const d of d5) {
+      expect(repos.some((r) => d.awaiting.includes(r)), d.name).toBe(true)
+    }
   })
 })
 
