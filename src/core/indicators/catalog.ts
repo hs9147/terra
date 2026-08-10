@@ -56,6 +56,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       'terra 관측 시작 이전의 참여는 신규로 잡힌다 — 기준선 구간의 유입은 과대 계상된다.',
+      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
     ],
   },
   {
@@ -68,6 +69,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       '재참여는 미래에 일어난다 — 관측 창이 짧으면 분모만 쌓이고 분자가 늦게 붙어 낮게 나온다.',
+      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
     ],
   },
   {
@@ -78,7 +80,10 @@ export const CATALOG: IndicatorDef[] = [
       'joined 대비 action=left & reason=withdrew의 비율. reason=expired는 이탈로 보지 않는다.',
     requiredEvents: ['society.party.membership'],
     minAggregation: DEFAULT_MIN_AGGREGATION,
-    caveats: ['withdrew와 expired의 구분은 society의 판정이다 — terra는 그 판정을 검증하지 않는다.'],
+    caveats: [
+      'withdrew와 expired의 구분은 society의 판정이다 — terra는 그 판정을 검증하지 않는다.',
+      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
+    ],
   },
   {
     key: 'party.completion_rate',

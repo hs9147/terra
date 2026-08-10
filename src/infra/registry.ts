@@ -20,13 +20,19 @@ export type IndicatorVersionRow = {
  * 정의 해시.
  *
  * 이름·자본 축은 표기이므로 뺀다 — 표기가 바뀌었다고 과거 실행의 해석이
- * 달라지지는 않는다. 계산에 영향을 주는 것만 넣는다.
+ * 달라지지는 않는다.
+ *
+ * **주의점(`caveats`)은 넣는다.** I-5가 Finding에 주의점을 반드시 붙이라고
+ * 하므로 주의점은 그 실행이 어떻게 읽혀야 하는지의 일부다. 주의점이 바뀌었는데
+ * 같은 버전이면 과거 실행이 새 주의점으로 읽히게 되고, 그것이 I-4가 금지하는
+ * 소급 재해석이다.
  */
 export function definitionHash(def: IndicatorDef): string {
   return payloadHash({
     definition: def.definition,
     requiredEvents: [...def.requiredEvents].sort(),
     minAggregation: def.minAggregation,
+    caveats: def.caveats,
     upstreamRule: def.upstreamRule ?? null,
     boundDataschema: def.boundDataschema ?? null,
   })
