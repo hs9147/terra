@@ -127,6 +127,10 @@ describe('정의 해시', () => {
     expect(definitionHash({ ...sample, minAggregation: 10 })).not.toBe(definitionHash(sample))
   })
 
+  it('주의점만 바뀌어도 다른 해시다 — 주의점은 그 실행이 어떻게 읽히는가의 일부다', () => {
+    expect(definitionHash({ ...sample, caveats: ['다른 주의'] })).not.toBe(definitionHash(sample))
+  })
+
   it('society 판정 규칙이 바뀌면 다른 해시다', () => {
     const a = CATALOG.find((d) => d.key === 'consult.adoption_rate')!
     const changed: IndicatorDef = {
