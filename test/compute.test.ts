@@ -200,6 +200,28 @@ describe('지표 계산', () => {
     expect(r.value).toMatchObject({ count: 1, medianSeconds: 2 * 86400 })
   })
 
+  it('검수 반려 — Delivered→Executing이 반려, Delivered→Evaluating이 통과다', () => {
+    const rows = [
+      obs({ metric: 'society.party.transition', value: { from: 'Delivered', to: 'Executing' } }),
+      obs({ metric: 'society.party.transition', value: { from: 'Delivered', to: 'Evaluating' } }),
+      obs({ metric: 'society.party.transition', value: { from: 'Delivered', to: 'Evaluating' } }),
+      // 검수 단계가 아닌 전이는 분모에 들어가지 않는다.
+      obs({ metric: 'society.party.transition', value: { from: 'Settling', to: 'Completed' } }),
+    ]
+    const r = compute('review.rejection_rate', input(rows), PERIOD)!
+    expect(r.value).toMatchObject({ rejected: 1, reviewed: 3 })
+    expect(r.value['rate']).toBeCloseTo(1 / 3)
+  })
+
+  it('유효 전이 쌍 밖의 전이를 거부하지 않고 센다 (R3-7)', () => {
+    const rows = [
+      obs({ metric: 'society.party.transition', value: { from: 'Draft', to: 'Settling' } }),
+      obs({ metric: 'society.party.transition', value: { from: 'Draft', to: 'Recruiting' } }),
+    ]
+    const r = compute('system.unexpected_transition', input(rows), PERIOD)!
+    expect(r.value).toMatchObject({ total: 1, pairs: { 'Draft→Settling': 1 } })
+  })
+
   it('빈 분모는 0이 아니라 null이다 — 계산하지 않은 것과 0은 다르다', () => {
     const r = compute('party.completion_rate', input([]), PERIOD)!
     expect(r.value['rate']).toBeNull()

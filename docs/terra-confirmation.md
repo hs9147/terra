@@ -150,7 +150,7 @@ A2A 현황: **v1.0.1**(2026-05), 2025-06 Linux Foundation 이관, 전송 바인�
 | society → terra | terra가 **서버** | 이벤트 수신 (`message/send`) |
 | terra → society | terra가 **클라이언트** | 리포트·경고 환류 (`message/send`) |
 
-환류가 순수 A2A가 되면서 아키텍처 §3의 `Report & Alert Generator` 정의가 명확해진다 — "society 메시징 직접 쓰기 금지"는 유지된다. terra는 society에 **메시지를 보낼 뿐** 채널에 쓰지 않으며, 게시 여부와 대상 채널은 society Messaging이 정한다. `DELIVERY.bus_event_id`는 **발신한 A2A Task ID**를 담는 것으로 읽는다.
+환류가 순수 A2A가 되면서 아키텍처 §3의 `Report & Alert Generator` 정의가 명확해진다 — "society 메시징 직접 쓰기 금지"는 유지된다. terra는 society에 **메시지를 보낼 뿐** 채널에 쓰지 않으며, 게시 여부와 대상 채널은 society Messaging이 정한다. ~~`DELIVERY.bus_event_id`는 **발신한 A2A Task ID**를 담는 것으로 읽는다.~~ → **정정(3차 답변 R3-4):** 환류는 동기 Message 응답으로 받으므로 **A2A Task가 열리지 않는다.** `bus_event_id`의 의미를 **"발신 메시지 식별자"**로 개정하고 **terra가 생성한다.**
 
 ### 7.4 terra의 Agent Card
 

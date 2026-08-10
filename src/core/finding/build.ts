@@ -76,6 +76,8 @@ export const TEMPLATES: Record<string, string> = {
     '{{period}} 충원된 역할은 {{role.fill_time/count}}건이고 충원까지 걸린 시간의 중앙값은 {{role.fill_time/medianSeconds}}이다.',
   'settlement.evidence_rate':
     '{{period}} 정산 단계 전이 {{settlement.evidence_rate/transitions}}건 가운데 증적이 첨부된 것은 {{settlement.evidence_rate/attached}}건이다 — {{settlement.evidence_rate/rate}}.',
+  'review.rejection_rate':
+    '{{period}} 검수 결과가 난 전이 {{review.rejection_rate/reviewed}}건 가운데 반려는 {{review.rejection_rate/rejected}}건이다 — {{review.rejection_rate/rate}}.',
   'evaluation.score_distribution':
     '{{period}} 상호평가 점수는 {{evaluation.score_distribution/total}}건이 관측됐다. 분포는 첨부한다.',
   'evaluation.participation_rate':
@@ -85,6 +87,8 @@ export const TEMPLATES: Record<string, string> = {
     '{{period}} 판정이 확정된 자문 {{consult.adoption_rate/decided}}건 가운데 채택은 {{consult.adoption_rate/adopted}}건이다 — {{consult.adoption_rate/rate}}.',
   'system.event_lag':
     '{{period}} 수신 이벤트 {{system.event_lag/count}}건의 처리 지연 중앙값은 {{system.event_lag/medianSeconds}}이고 최대는 {{system.event_lag/maxSeconds}}이다.',
+  'system.unexpected_transition':
+    '{{period}} 유효 전이 쌍 밖의 전이는 {{system.unexpected_transition/total}}건이다. 쌍별 내역은 첨부한다.',
   'system.rejection_count':
     '{{period}} 계약 위반으로 거부된 이벤트는 {{system.rejection_count/total}}건이다. 사유별 내역은 첨부한다.',
 }
@@ -93,6 +97,7 @@ export const TEMPLATES: Record<string, string> = {
 const BUCKET_FIELDS: Record<string, string> = {
   'evaluation.score_distribution': 'histogram',
   'consult.usage': 'byChannel',
+  'system.unexpected_transition': 'pairs',
   'system.rejection_count': 'byCode',
 }
 

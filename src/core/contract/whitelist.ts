@@ -55,17 +55,44 @@ export const PARTY_STATES = [
 ] as const
 
 /**
- * 가명 ID 형식.
+ * 가명 ID 형식 — **RFC 4648 base32**(`A-Z` `2-7`).
  *
- * 계약은 "base32url 26자 고정 길이"라고만 정했고 알파벳이 어느 것인지는
- * 명시되지 않았다 — RFC 4648 base32(`A-Z2-7`)와 ULID/Crockford
- * (`0-9A-HJKMNP-TV-Z`)가 후보다. 둘의 **합집합**인 대문자 영숫자로 둔다.
+ * 26자인 이유는 ULID여서가 아니라 **16바이트 = 128비트 / 5비트 = 26자**여서다
+ * (4차 답변 R4-1). 이름과 길이가 각각 다른 표준을 가리키는 것처럼 보인 것이
+ * 혼선의 원인이었다.
  *
- * 좁게 잡으면 정상 이벤트를 영구히 잃는다(이벤트는 재생성되지 않는다).
- * 넓게 잡아도 이 검사의 목적 — 실명이 새어 들어오면 걸리는 것 — 은 그대로다:
- * 실명은 26자 대문자 영숫자가 아니다.
+ * 회신 전까지는 합집합(`^[0-9A-Z]{26}$`)으로 두었다 — 좁게 잡으면 정상 이벤트를
+ * 영구히 잃고(이벤트는 재생성되지 않는다) 좁히는 것은 언제든 가능하기 때문이다.
+ * 정본이 확인된 지금이 좁히는 시점이다.
  */
-export const PID_PATTERN = /^[0-9A-Z]{26}$/
+export const PID_PATTERN = /^[A-Z2-7]{26}$/
+
+/**
+ * 유효 전이 쌍 — society `src/party.ts`의 `ALLOWED_TRANSITIONS`가 정본이다.
+ *
+ * **terra는 이것으로 거부하지 않는다.** 의미적 정합은 발행 측 책임이고, 같은
+ * 규칙이 두 곳에 살면 개정 시 어긋난다(3차 답변 R3-7). 여기 두는 이유는 둘이다 —
+ * **계산이 가정하는 순서를 드러내기 위해서**, 그리고 어긋난 전이가 관측되면
+ * 조용히 무시하지 않고 세기 위해서다.
+ *
+ * `Delivered → Executing`이 **검수 반려**이며 반려율 지표의 유일한 근거다.
+ */
+export const ALLOWED_TRANSITIONS: Record<string, readonly string[]> = {
+  Draft: ['Recruiting', 'Cancelled'],
+  Recruiting: ['Contracting', 'Cancelled'],
+  Contracting: ['Executing'],
+  Executing: ['Delivered'],
+  Delivered: ['Evaluating', 'Executing'],
+  Evaluating: ['Settling'],
+  Settling: ['Completed'],
+  Completed: [],
+  Cancelled: [],
+}
+
+export function isAllowedTransition(from: unknown, to: unknown): boolean {
+  if (typeof from !== 'string' || typeof to !== 'string') return false
+  return (ALLOWED_TRANSITIONS[from] ?? []).includes(to)
+}
 
 /** roleKey는 파티가 정의하는 값이라 전역 열거가 불가능하다. 형식만 검사한다(2차 답변 R-3). */
 export const ROLE_KEY_PATTERN = /^[a-z0-9][a-z0-9_-]{0,31}$/

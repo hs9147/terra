@@ -3,9 +3,9 @@
  *
  * 저장소 집계가 필요한 것(정산 분포·작품 등록 수 등)은 T-8에서 편입한다.
  *
- * **검수 반려율은 등록하지 않는다.** 어떤 전이가 반려인지가 정해지지 않았다 —
- * 파티 상태 9종은 확정됐으나 유효 전이 쌍이 없다(3차 재질의 R3-7). 추측으로
- * 등록하면 지표가 조용히 틀린다. 전이 그래프가 오면 등록한다.
+ * **검수 반려율이 등록됐다.** 유효 전이 쌍이 오면서 `Delivered → Executing`이
+ * 반려임이 확인됐다(3차 답변 R3-7) — 그 전까지는 추측으로 등록하면 지표가 조용히
+ * 틀리므로 비워 뒀다.
  *
  * 이 파일은 코어다. 인프라도 환경도 모른다.
  */
@@ -56,7 +56,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       'terra 관측 시작 이전의 참여는 신규로 잡힌다 — 기준선 구간의 유입은 과대 계상된다.',
-      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
     ],
   },
   {
@@ -69,7 +69,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       '재참여는 미래에 일어난다 — 관측 창이 짧으면 분모만 쌓이고 분자가 늦게 붙어 낮게 나온다.',
-      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
     ],
   },
   {
@@ -82,7 +82,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       'withdrew와 expired의 구분은 society의 판정이다 — terra는 그 판정을 검증하지 않는다.',
-      '참여자를 사람으로 전제한다 — 에이전트가 파티 구성원으로 들어오면 값이 조용히 오염된다(4차 질의 R4-2).',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
     ],
   },
   {
@@ -114,6 +114,19 @@ export const CATALOG: IndicatorDef[] = [
     caveats: ['첨부 여부일 뿐 증적의 타당성이 아니다 — 내용 검증은 terra의 몫이 아니다.'],
   },
   {
+    key: 'review.rejection_rate',
+    name: '검수 반려율',
+    capital: '신뢰 자본',
+    definition:
+      '`from=Delivered` 전이 중 `to=Executing`의 비율. **`Delivered → Executing`이 검수 반려이고 `Delivered → Evaluating`이 통과다** — 유효 전이 쌍(society `ALLOWED_TRANSITIONS`)에서 반려를 가리키는 유일한 경로다.',
+    requiredEvents: ['society.party.transition'],
+    minAggregation: DEFAULT_MIN_AGGREGATION,
+    caveats: [
+      '반려 사유는 관측하지 않는다 — 몇 건인지가 관측이고 왜인지가 누구 탓인지는 관측이 아니다.',
+      '같은 파티가 여러 번 반려되면 각각 센다 — 파티 단위 비율이 아니라 검수 건 단위 비율이다.',
+    ],
+  },
+  {
     key: 'evaluation.score_distribution',
     name: '상호평가 점수 분포',
     capital: '신뢰 자본',
@@ -143,7 +156,7 @@ export const CATALOG: IndicatorDef[] = [
     requiredEvents: ['society.agent.consult'],
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
-      '이벤트가 판정 후에 발신되므로 자문 시점이 아니라 판정 시점 기준이다 — 봉투 `time`의 정의는 회신 대기(R3-1).',
+      'C1은 판정 후 1회(72시간 뒤), C2~C4는 즉시 발신된다 — 봉투 `time`은 판정 시점이므로 C1의 시간축이 그만큼 밀려 있다(3차 답변 R3-1·R3-6). 자문 시각은 `whitelist/1.2`의 `consultedAt`으로 들어온다.',
     ],
   },
   {
@@ -181,6 +194,19 @@ export const CATALOG: IndicatorDef[] = [
     ],
   },
   {
+    key: 'system.unexpected_transition',
+    name: '유효 전이 쌍 밖의 전이',
+    capital: '시스템 건전성',
+    definition:
+      '관측된 `(from, to)` 쌍 중 유효 전이 쌍에 없는 것의 건수. terra는 이것으로 이벤트를 거부하지 않는다 — 의미적 정합은 발행 측 책임이다(3차 답변 R3-7).',
+    requiredEvents: ['society.party.transition'],
+    minAggregation: 1,
+    caveats: [
+      '거부하지 않고 센다 — 조용히 무시하면 계산이 가정한 순서가 깨진 사실이 드러나지 않는다.',
+      '0이 아니면 전이 순서에 의존하는 지표(완료율·반려율)의 해석에 주의가 필요하다.',
+    ],
+  },
+  {
     key: 'system.rejection_count',
     name: '계약 위반 거부 건수',
     capital: '시스템 건전성',
@@ -198,11 +224,6 @@ export const CATALOG: IndicatorDef[] = [
  * 집계 키를 가리킨다. 거절 회신이 오면 이유를 그 회신으로 바꿔 남긴다.
  */
 export const DEFERRED: Array<{ name: string; reason: string; awaiting: string }> = [
-  {
-    name: '검수 반려율',
-    reason: '어떤 전이가 반려인지 정해지지 않았다 — 추측으로 등록하면 지표가 조용히 틀린다.',
-    awaiting: 'society: 유효 전이 쌍 (3차 재질의 R3-7)',
-  },
   {
     name: '정산 분포',
     reason: 'society 이벤트에 금액이 없다. 정산 증적 완결률은 evidenceAttached로 이미 계산된다.',

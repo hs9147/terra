@@ -33,6 +33,26 @@ describe('화이트리스트 검증 — 위반분', () => {
   })
 })
 
+describe('가명 ID 알파벳 — RFC 4648 (R4-1)', () => {
+  it('0·1·8·9가 든 ULID 형식은 거부된다 — base32 알파벳에 없다', () => {
+    const e = NORMAL.membership()
+    ;(e['data'] as Record<string, unknown>)['participantPid'] = '01J8ZQK3M4N5P6R7S8T9V0W1Y4'
+    const verdict = validate(e)
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) expect(verdict.rejections.map((r) => r.code)).toContain('PID_FORMAT')
+  })
+})
+
+describe('유효 전이 쌍 — terra는 거부하지 않는다 (R3-7)', () => {
+  it('불가능한 전이도 화이트리스트를 통과한다 — 의미적 정합은 발행 측 책임이다', () => {
+    const e = NORMAL.transition()
+    ;(e['data'] as Record<string, unknown>)['from'] = 'Draft'
+    ;(e['data'] as Record<string, unknown>)['to'] = 'Settling'
+    // 거부하지 않는다. 세는 것은 system.unexpected_transition이 한다.
+    expect(validate(e).ok).toBe(true)
+  })
+})
+
 describe('알려진 dataschema 집합', () => {
   it('전환기에는 복수 값을 허용한다', () => {
     const old = { ...NORMAL.transition(), dataschema: 'society.event/1.0' }

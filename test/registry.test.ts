@@ -77,7 +77,13 @@ describe('카탈로그 — 계약과의 정합', () => {
       // 무엇이 오면 등록되는지가 없으면 영구 보류와 구분되지 않는다.
       expect(d.awaiting, d.name).not.toBe('')
     }
-    expect(DEFERRED.map((d) => d.name)).toContain('검수 반려율')
+  })
+
+  it('검수 반려율이 등록됐다 — 전이 그래프가 왔기 때문이다 (R3-7)', () => {
+    // 그래프 전에는 어떤 전이가 반려인지 몰라 DEFERRED에 있었다.
+    expect(DEFERRED.map((d) => d.name)).not.toContain('검수 반려율')
+    const def = CATALOG.find((d) => d.key === 'review.rejection_rate')!
+    expect(def.definition).toContain('Delivered → Executing')
   })
 
   it('D-5 대기 항목은 4개 저장소 중 하나를 가리킨다', () => {

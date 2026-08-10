@@ -121,14 +121,15 @@ erDiagram
     }
     DELIVERY {
         string kind "periodic_report | threshold_alert"
-        string bus_event_id "발행한 환류 이벤트 ID"
+        string bus_event_id "발신 메시지 식별자 (terra 생성)"
         string channel_ref "게시 대상 채널 참조"
     }
 ```
 
 - `OBSERVATION.source_id NOT NULL`이 I-2의 스키마 강제다.
 - `FINDING.narrative`에 등장하는 수치는 `COMPUTATION` 참조로만 삽입한다(I-1).
-- `DELIVERY`는 환류의 발행 증적이다 — 어떤 Finding이 어떤 Bus 이벤트로 발행되어 어느 채널을 대상으로 했는지 추적한다. 게시 자체는 society Messaging의 소관이다.
+- `DELIVERY`는 환류의 발행 증적이다 — 어떤 Finding이 어떤 발신으로 나가 어느 채널을 대상으로 했는지 추적한다. 게시 자체는 society Messaging의 소관이다.
+- `bus_event_id`는 **terra가 생성하는 발신 메시지 식별자**다(3차 답변 R3-4 정정). 환류를 동기 Message 응답으로 받기로 하면서 A2A Task가 열리지 않게 됐고, 따라서 Task ID를 담을 수 없다. `channel_ref`는 society 응답의 `channelRef`를 담으며 **미게시면 null**이다.
 - `COMPUTATION_RUN.input_snapshot`은 마감 규칙(D-7) 결정 전까지 "마감 시각까지 수신분"으로 정의한다. 지연 도착분의 처리(정정 실행)는 D-7.
 
 ## 5. MVP 지표

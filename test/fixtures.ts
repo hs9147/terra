@@ -6,10 +6,11 @@
  * 발신이 시작되면 두 결과를 대조한다.
  */
 
+// RFC 4648 base32(`A-Z` `2-7`) 26자. 0·1·8·9는 알파벳에 없다(4차 답변 R4-1).
 const PID = {
-  party: '01J8ZQK3M4N5P6R7S8T9V0W1X2',
-  party2: '01J8ZQK3M4N5P6R7S8T9V0W1X3',
-  participant: '01J8ZQK3M4N5P6R7S8T9V0W1Y4',
+  party: 'PARTYAAAA234567BCDEFGHJKLM',
+  party2: 'PARTYBBBB234567BCDEFGHJKLM',
+  participant: 'MEMBERAAA234567BCDEFGHJKLM',
 } as const
 
 let seq = 0
