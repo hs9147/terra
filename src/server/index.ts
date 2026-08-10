@@ -5,7 +5,14 @@ import { isAuthorized, loadTokens } from './auth.js'
 import { extractEnvelope, ingest, UNAUTHENTICATED } from './ingest.js'
 
 const PORT = Number(process.env.PORT ?? 8080)
-const BASE_URL = process.env.TERRA_BASE_URL ?? `http://localhost:${PORT}`
+/**
+ * **오리진이다 — A2A endpoint가 아니다.**
+ *
+ * 카드는 well-known URI라 오리진 기준으로 자리가 정해지고(RFC 8615), endpoint는
+ * 그 아래 `/a2a`다. ANS 프로브는 오리진의 well-known만 본다.
+ */
+const ORIGIN = process.env.TERRA_ORIGIN ?? `http://localhost:${PORT}`
+const A2A_PATH = '/a2a'
 const KNOWN_DATASCHEMAS = (process.env.TERRA_KNOWN_DATASCHEMAS ?? DEFAULT_DATASCHEMAS.join(','))
   .split(',')
   .map((s) => s.trim())
@@ -17,9 +24,11 @@ export const app = createServer(handle)
 
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method === 'GET' && req.url === '/.well-known/agent-card.json') {
-    return send(res, 200, agentCard(BASE_URL))
+    // 인증 없이 읽힌다 — 카드에는 관측치가 담기지 않는다.
+    // 프로브가 주기적으로 읽으므로 캐시를 길게 두지 않는다.
+    return send(res, 200, agentCard(ORIGIN), { 'cache-control': 'no-cache' })
   }
-  if (req.method !== 'POST' || req.url !== '/') {
+  if (req.method !== 'POST' || req.url !== A2A_PATH) {
     return send(res, 404, { error: 'not found' })
   }
 
@@ -67,9 +76,14 @@ function rpcError(id: string | number | null, code: number, message: string) {
   return { jsonrpc: '2.0', id, error: { code, message } }
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+function send(
+  res: ServerResponse,
+  status: number,
+  body: unknown,
+  headers: Record<string, string> = {},
+): void {
   const payload = JSON.stringify(body)
-  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' })
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...headers })
   res.end(payload)
 }
 

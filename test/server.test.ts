@@ -34,7 +34,7 @@ afterAll(async () => {
 function rpc(envelope: unknown, token: string | null = TOKEN) {
   const headers: Record<string, string> = { 'content-type': 'application/json' }
   if (token) headers['authorization'] = `Bearer ${token}`
-  return fetch(`${base}/`, {
+  return fetch(`${base}/a2a`, {
     method: 'POST',
     headers,
     body: JSON.stringify({
@@ -49,10 +49,26 @@ function rpc(envelope: unknown, token: string | null = TOKEN) {
 }
 
 describeDb('A2A 서버', () => {
-  it('Agent Card를 게시한다', async () => {
-    const card = await fetch(`${base}/.well-known/agent-card.json`).then((r) => r.json())
-    expect(card.name).toBe('terra.observer.v1')
+  it('V1 — 카드가 인증 없이 200으로 읽히고 캐시가 짧다', async () => {
+    const res = await fetch(`${base}/.well-known/agent-card.json`)
+    expect(res.status).toBe(200)
+    // 프로브가 주기적으로 읽는다.
+    expect(res.headers.get('cache-control')).toBe('no-cache')
+
+    const card = await res.json()
+    expect(card.protocolVersion).toBe('1.0.1')
+    expect(card.capabilities.extensions[0].params.name).toBe('terra.observer.v1')
     expect(card.skills).toHaveLength(1)
+  })
+
+  it('카드는 오리진 루트에 있고 A2A 경로 아래가 아니다 (RFC 8615)', async () => {
+    // ANS 프로브는 이 자리만 본다.
+    expect((await fetch(`${base}/a2a/.well-known/agent-card.json`)).status).toBe(404)
+  })
+
+  it('카드의 url이 실제 A2A endpoint를 가리킨다', async () => {
+    const card = await fetch(`${base}/.well-known/agent-card.json`).then((r) => r.json())
+    expect(new URL(card.url).pathname).toBe('/a2a')
   })
 
   it('인증 없는 요청을 거부한다 — 페이로드를 보기 전에', async () => {
@@ -93,7 +109,7 @@ describeDb('A2A 서버', () => {
   })
 
   it('모르는 메서드를 거부한다 — 계산·정정은 노출되지 않는다', async () => {
-    const body = await fetch(`${base}/`, {
+    const body = await fetch(`${base}/a2a`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${TOKEN}` },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'compute/run', params: {} }),
@@ -102,7 +118,7 @@ describeDb('A2A 서버', () => {
   })
 
   it('깨진 JSON을 파싱 오류로 응답한다', async () => {
-    const body = await fetch(`${base}/`, {
+    const body = await fetch(`${base}/a2a`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${TOKEN}` },
       body: '{',

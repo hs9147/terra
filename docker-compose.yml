@@ -25,7 +25,8 @@ services:
     environment:
       DATABASE_URL: postgres://terra:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD 필요}@db:5432/terra
       PORT: 8080
-      TERRA_BASE_URL: ${TERRA_BASE_URL:-http://localhost:8080}
+      # 오리진이다 — A2A endpoint는 그 아래 /a2a다. 카드는 오리진 루트에 선다.
+      TERRA_ORIGIN: ${TERRA_ORIGIN:-http://localhost:8080}
       # 회전 90일, 교체 시 7일 중첩 -- 두 토큰을 동시에 유효하게 둔다.
       TERRA_INGEST_TOKENS: ${TERRA_INGEST_TOKENS:?TERRA_INGEST_TOKENS 필요}
       TERRA_KNOWN_DATASCHEMAS: ${TERRA_KNOWN_DATASCHEMAS:-society.event/1.0}
