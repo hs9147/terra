@@ -14,7 +14,7 @@
     "compute": "tsx src/infra/compute.ts",
     "finding": "tsx src/infra/finding.ts",
     "evidence": "tsx src/infra/evidence.ts",
-    "rehearsal": "scripts/test-db.sh scripts/rehearsal.sh",
+    "rehearsal": "npm run build && scripts/test-db.sh scripts/rehearsal.sh",
     "dev": "tsx src/server/index.ts",
     "test": "vitest run",
     "test:db": "scripts/test-db.sh vitest run"
