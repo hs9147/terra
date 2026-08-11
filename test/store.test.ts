@@ -181,6 +181,8 @@ describeDb('직접 저장 경로', () => {
       publisher: 'society',
       contentHash: 'abc',
       occurredAt: '2026-08-05T09:00:00Z',
+      dataschema: 'society.event/1.0',
+      isTest: false,
       metric: 'society.party.transition',
       value: { to: 'Completed' },
       partyPid: null,

@@ -1,4 +1,4 @@
-import type { Rejection } from '../core/contract/reject.js'
+import { representative, type Rejection } from '../core/contract/reject.js'
 import { db, type Db } from './db.js'
 
 export type StoredEnvelope = {
@@ -6,6 +6,10 @@ export type StoredEnvelope = {
   publisher: string
   contentHash: string
   occurredAt: string
+  /** 봉투에 실려 온 값 그대로 — 출처 증적이다. */
+  dataschema: string
+  /** 테스트·심사 발신이면 저장하되 계산 입력에서 뺀다(5차 답변 R5-1). */
+  isTest: boolean
   metric: string
   value: Record<string, unknown>
   partyPid: string | null
@@ -31,11 +35,11 @@ export async function storeEnvelope(e: StoredEnvelope, pool: Db = db()): Promise
     await client.query('BEGIN')
 
     const inserted = await client.query<{ id: string }>(
-      `INSERT INTO source (kind, publisher, event_id, content_hash, occurred_at)
-       VALUES ('federation_event', $1, $2, $3, $4)
+      `INSERT INTO source (kind, publisher, event_id, content_hash, occurred_at, dataschema, is_test)
+       VALUES ('federation_event', $1, $2, $3, $4, $5, $6)
        ON CONFLICT ON CONSTRAINT source_event_id_key DO NOTHING
        RETURNING id`,
-      [e.publisher, e.eventId, e.contentHash, e.occurredAt],
+      [e.publisher, e.eventId, e.contentHash, e.occurredAt, e.dataschema, e.isTest],
     )
 
     if (inserted.rows.length === 0) {
@@ -69,15 +73,23 @@ export async function storeEnvelope(e: StoredEnvelope, pool: Db = db()): Promise
 
 /** 거부 기록. 봉투 메타와 사유 코드·필드명만 남기고 페이로드는 남기지 않는다. */
 export async function recordRejection(
-  meta: { envelopeId: string | null; source: string | null; time: string | null },
+  meta: {
+    envelopeId: string | null
+    source: string | null
+    time: string | null
+    dataschema: string | null
+    isTest: boolean
+  },
   rejections: Rejection[],
   pool: Db = db(),
 ): Promise<void> {
-  const code = rejections[0]?.code ?? 'FIELD_TYPE'
+  // 대표 코드는 심각도 순으로 고른다 -- 검증 순서로 고르면 가장 무거운 위반이
+  // 가려진다(5차 답변 R5-5).
+  const code = representative(rejections)
   const fields = rejections.map((r) => r.field).filter(Boolean)
   await pool.query(
-    `INSERT INTO rejection (envelope_id, envelope_source, envelope_time, code, fields)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [meta.envelopeId, meta.source, meta.time, code, fields],
+    `INSERT INTO rejection (envelope_id, envelope_source, envelope_time, code, fields, dataschema, is_test)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [meta.envelopeId, meta.source, meta.time, code, fields, meta.dataschema, meta.isTest],
   )
 }

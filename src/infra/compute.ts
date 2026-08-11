@@ -27,7 +27,7 @@ export async function runComputation(
   pool: Db = db(),
 ): Promise<RunResult> {
   const input = await loadInput(period, watermark, pool)
-  const snapshot = snapshotOf(input.entries, watermark)
+  const snapshot = snapshotOf(input.entries, input.rejectionIds, watermark)
 
   const versions = await currentVersions(pool)
   // Registry에 있고 실행도 있는 지표만 돈다. 정의만 있고 실행이 없는 지표에
@@ -95,12 +95,22 @@ export async function runComputation(
   }
 }
 
-/** 마감 시각까지의 입력. 기간 밖도 싣는다 — 뒤를 돌아보는 지표가 있다. */
+/**
+ * 마감 시각까지의 입력. 기간 밖도 싣는다 — 뒤를 돌아보는 지표가 있다.
+ *
+ * **테스트·심사 발신은 빠진다**(5차 답변 R5-1). 스냅샷 신원에서도 빠져야
+ * 리허설 한 번이 `runHash`를 흔들지 않는다 — 그러면 같은 실데이터의 재실행이
+ * 다른 실행이 된다.
+ */
 async function loadInput(
   period: Period,
   watermark: string,
   pool: Db,
-): Promise<{ engine: EngineInput; entries: Array<{ eventId: string; contentHash: string }> }> {
+): Promise<{
+  engine: EngineInput
+  entries: Array<{ eventId: string; contentHash: string }>
+  rejectionIds: Array<{ id: string; code: string }>
+}> {
   const obs = await pool.query<{
     metric: string
     occurred_at: Date
@@ -115,13 +125,13 @@ async function loadInput(
             s.event_id, s.content_hash,
             EXTRACT(EPOCH FROM (s.received_at - o.occurred_at)) AS lag_seconds
      FROM observation o JOIN source s ON s.id = o.source_id
-     WHERE o.occurred_at <= $1
+     WHERE o.occurred_at <= $1 AND NOT s.is_test
      ORDER BY s.event_id`,
     [watermark],
   )
 
-  const rejections = await pool.query<{ code: string; received_at: Date }>(
-    'SELECT code, received_at FROM rejection WHERE received_at < $1 ORDER BY id',
+  const rejections = await pool.query<{ id: string; code: string; received_at: Date }>(
+    'SELECT id, code, received_at FROM rejection WHERE received_at < $1 AND NOT is_test ORDER BY id',
     [period.end],
   )
 
@@ -147,6 +157,7 @@ async function loadInput(
       })),
     },
     entries: rows.map((r) => ({ eventId: r.event_id, contentHash: r.content_hash })),
+    rejectionIds: rejections.rows.map((r) => ({ id: r.id, code: r.code })),
   }
 }
 
@@ -219,7 +230,7 @@ async function previousRun(period: Period, pool: Db): Promise<PreviousRun | null
 async function countLateArrivals(previous: PreviousRun, pool: Db): Promise<number> {
   const { rows } = await pool.query<{ n: string }>(
     `SELECT count(*) AS n FROM observation o JOIN source s ON s.id = o.source_id
-     WHERE o.occurred_at <= $1 AND s.received_at > $2`,
+     WHERE o.occurred_at <= $1 AND s.received_at > $2 AND NOT s.is_test`,
     [previous.watermark, previous.created_at],
   )
   return Number(rows[0]!.n)

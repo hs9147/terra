@@ -69,25 +69,35 @@ describe('결정론 (I-1 · I-3)', () => {
       { eventId: 'b', contentHash: '2' },
       { eventId: 'a', contentHash: '1' },
     ]
-    expect(snapshotOf(e, W).hash).toBe(snapshotOf([...e].reverse(), W).hash)
+    expect(snapshotOf(e, [], W).hash).toBe(snapshotOf([...e].reverse(), [], W).hash)
   })
 
   it('runHash에 시각이나 실행 순서가 들어가지 않는다', () => {
-    const snapshot = snapshotOf([{ eventId: 'a', contentHash: '1' }], W)
+    const snapshot = snapshotOf([{ eventId: 'a', contentHash: '1' }], [], W)
     const args = { period: PERIOD, snapshot, indicatorVersions: { 'party.completion_rate': 1 } }
     expect(runHash(args)).toBe(runHash(args))
   })
 
+  it('거부가 늘면 runHash가 바뀐다 — 거부도 계산의 입력이다', () => {
+    const e = [{ eventId: 'a', contentHash: '1' }]
+    const v = { 'system.rejection_count': 1 }
+    const none = snapshotOf(e, [], W)
+    const one = snapshotOf(e, [{ id: '7', code: 'FIELD_NOT_ALLOWED' }], W)
+    expect(runHash({ period: PERIOD, snapshot: none, indicatorVersions: v })).not.toBe(
+      runHash({ period: PERIOD, snapshot: one, indicatorVersions: v }),
+    )
+  })
+
   it('지표 버전이 바뀌면 runHash가 바뀐다', () => {
-    const snapshot = snapshotOf([{ eventId: 'a', contentHash: '1' }], W)
+    const snapshot = snapshotOf([{ eventId: 'a', contentHash: '1' }], [], W)
     expect(runHash({ period: PERIOD, snapshot, indicatorVersions: { k: 1 } })).not.toBe(
       runHash({ period: PERIOD, snapshot, indicatorVersions: { k: 2 } }),
     )
   })
 
   it('마감이 바뀌면 runHash가 바뀐다', () => {
-    const early = snapshotOf([{ eventId: 'a', contentHash: '1' }], '2026-07-15T00:00:00Z')
-    const late = snapshotOf([{ eventId: 'a', contentHash: '1' }], W)
+    const early = snapshotOf([{ eventId: 'a', contentHash: '1' }], [], '2026-07-15T00:00:00Z')
+    const late = snapshotOf([{ eventId: 'a', contentHash: '1' }], [], W)
     const v = { k: 1 }
     expect(runHash({ period: PERIOD, snapshot: early, indicatorVersions: v })).not.toBe(
       runHash({ period: PERIOD, snapshot: late, indicatorVersions: v }),
