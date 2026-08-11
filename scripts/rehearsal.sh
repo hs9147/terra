@@ -23,6 +23,10 @@ unset NODE_ENV
 export TERRA_INGEST_TOKENS="$TOKEN" PORT
 export TERRA_ORIGIN="http://localhost:$PORT"
 
+# 빌드 산출물로 돈다 -- 없으면 만든다. `npm run rehearsal`이 빌드를 앞세우지만
+# 스크립트를 직접 부르는 경로도 있으므로 여기서도 확인한다.
+[ -f dist/server/index.js ] || npx tsc
+
 node dist/infra/migrate.js >/dev/null
 node dist/infra/registry.js >/dev/null
 
