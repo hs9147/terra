@@ -45,7 +45,7 @@ npm run finding -- <runId>
 |---|---|
 | [**업무지시서**](docs/work-order.md) | **실행 단위 · 착수 조건 · 완료 기준 · 차단 관계.** §7에 회신 대기 항목과 그때까지 쓰는 가정 |
 | 질의–답변 ([1](docs/work-order-inquiry.md)·[2](docs/work-order-inquiry-2.md)·[3](docs/work-order-inquiry-3.md)·[4](docs/work-order-inquiry-4.md)·[5](docs/work-order-inquiry-5.md) / [답1](docs/work-order-answer.md)·[2](docs/work-order-answer-2.md)·[3](docs/work-order-answer-3.md)·[4](docs/work-order-answer-4.md)) | 계약이 선 경위. 수신 계약 전문(`whitelist/1.1`)은 답변서 §Q-1이 정본이다 |
-| [집계 제공 요구서](docs/aggregate-request.md) | **D-5** — a_guild·ethos·mentor·afo·chofam ANS에 요구하는 집계 15건과 회신 기록 |
+| [자유 질의](docs/open-questions.md) | **D-5** — a_guild·ethos·mentor·afo·chofam ANS에 청하는 집계 15건과 회신 기록 |
 | [진행 가능 목록](docs/feasible-scope.md) · [구현 지시서 IR-1](docs/implementation-order.md) | 착수 가능·불가를 실측으로 가른 것과 라운드 목표 |
 | [Agent Card 규격 적용](docs/agent-card.md) · [ANS 생태계 지표](docs/ans-harmony-role.md) · [채널 에이전트](docs/society-channel-agents.md) | chofam 규격이 terra에 걸리는 부분 |
 | [**확정 결정서**](docs/terra-confirmation.md) | **v1.0 확정 근거** — 미결 대장 7건 처리, 수신 계약, 마감 규칙. **T-M1은 society M1과 동시 착수** |

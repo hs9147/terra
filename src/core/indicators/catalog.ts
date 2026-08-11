@@ -220,7 +220,7 @@ export const CATALOG: IndicatorDef[] = [
 /**
  * 아직 등록하지 않은 것과 그 이유. 빠뜨린 것과 뺀 것을 구분하기 위해 남긴다.
  *
- * `awaiting`은 무엇이 오면 등록되는지다 — D-5 항목은 `docs/aggregate-request.md`의
+ * `awaiting`은 무엇이 오면 등록되는지다 — D-5 항목은 `docs/open-questions.md`의
  * 집계 키를 가리킨다. 거절 회신이 오면 이유를 그 회신으로 바꿔 남긴다.
  */
 export const DEFERRED: Array<{ name: string; reason: string; awaiting: string }> = [
