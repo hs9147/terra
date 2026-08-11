@@ -87,6 +87,11 @@ export const NORMAL = {
     ),
 } as const
 
+/** 테스트·심사 발신 — 예약 dataschema 접미로 구분된다(5차 답변 R5-1). */
+export function testSend() {
+  return { ...NORMAL.transition(), dataschema: 'society.event/1.0+test' }
+}
+
 export function normalAll() {
   return [
     NORMAL.transition(),

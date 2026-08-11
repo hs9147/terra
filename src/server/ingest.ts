@@ -1,6 +1,7 @@
 import { payloadHash } from '../core/contract/hash.js'
-import type { Rejection } from '../core/contract/reject.js'
+import { representative, type Rejection } from '../core/contract/reject.js'
 import { normalize, validate } from '../core/contract/validate.js'
+import { isTestSchema } from '../core/contract/whitelist.js'
 import { recordRejection, storeEnvelope } from '../infra/store.js'
 import type { Db } from '../infra/db.js'
 
@@ -11,7 +12,12 @@ export const UNAUTHENTICATED = -32002
 export type JsonRpcError = {
   code: number
   message: string
-  data: { envelopeId: string | null; fields: string[] }
+  data: {
+    envelopeId: string | null
+    fields: string[]
+    /** (필드, 사유) 쌍. 값은 담지 않는다(5차 답변 R5-5). */
+    violations: Array<{ field: string; code: string }>
+  }
 }
 
 export type IngestResult =
@@ -63,6 +69,8 @@ export async function ingest(
       publisher: env.source,
       contentHash,
       occurredAt: env.time,
+      dataschema: env.dataschema,
+      isTest: isTestSchema(env.dataschema),
       metric: env.type,
       value,
       partyPid: typeof env.data['partyPid'] === 'string' ? env.data['partyPid'] : null,
@@ -79,7 +87,7 @@ export async function ingest(
 }
 
 async function reject(
-  meta: { envelopeId: string | null; source: string | null; time: string | null },
+  meta: EnvelopeMeta,
   rejections: Rejection[],
   pool: Db | undefined,
 ): Promise<IngestResult> {
@@ -88,23 +96,37 @@ async function reject(
     ok: false,
     error: {
       code: CONTRACT_VIOLATION,
-      message: rejections[0]?.code ?? 'FIELD_TYPE',
-      data: { envelopeId: meta.envelopeId, fields: rejections.map((r) => r.field) },
+      // 검증 순서가 아니라 심각도 순으로 고른다 -- 순서로 고르면 가장 무거운
+      // 위반이 가려지고, 발신 측은 형식만 고쳐 재전송한다(5차 답변 R5-5).
+      message: representative(rejections),
+      data: {
+        envelopeId: meta.envelopeId,
+        fields: rejections.map((r) => r.field),
+        violations: rejections.map((r) => ({ field: r.field, code: r.code })),
+      },
     },
   }
 }
 
-/** 거부 기록에 남길 봉투 메타. 검증을 통과하지 못한 값도 있으므로 형식을 확인해 담는다. */
-function envelopeMeta(raw: unknown): {
+export type EnvelopeMeta = {
   envelopeId: string | null
   source: string | null
   time: string | null
-} {
+  dataschema: string | null
+  isTest: boolean
+}
+
+/** 거부 기록에 남길 봉투 메타. 검증을 통과하지 못한 값도 있으므로 형식을 확인해 담는다. */
+function envelopeMeta(raw: unknown): EnvelopeMeta {
   const e = raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
   const time = typeof e['time'] === 'string' && !Number.isNaN(Date.parse(e['time'])) ? e['time'] : null
+  const dataschema = typeof e['dataschema'] === 'string' ? e['dataschema'] : null
   return {
     envelopeId: typeof e['id'] === 'string' ? e['id'] : null,
     source: typeof e['source'] === 'string' ? e['source'] : null,
     time,
+    dataschema,
+    // 거부분도 갈라야 system.rejection_count가 리허설로 오염되지 않는다.
+    isTest: isTestSchema(dataschema),
   }
 }

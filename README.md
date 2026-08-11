@@ -21,7 +21,7 @@ docker compose up        # 배포 형태: 단일 프로세스 + PG 전용 인스
 **T-M1 수집 기반**(T-1·T-3·T-2) · **T-4 Indicator Registry** · **T-5 Computation Engine** · **T-6 Finding Builder**.
 T-7(환류 발신)은 society M4(피드백 채널)를 기다린다.
 
-테스트 135건. `DATABASE_URL` 없이 돌리면 순수 로직 90건이 돌고 DB 45건이 skip된다.
+테스트 156건. `DATABASE_URL` 없이 돌리면 순수 로직 99건이 돌고 DB 57건이 skip된다.
 
 | | |
 |---|---|
@@ -35,7 +35,12 @@ T-7(환류 발신)은 society M4(피드백 채널)를 기다린다.
 ```bash
 npm run compute -- 2026-07-01T00:00:00Z 2026-08-01T00:00:00Z
 npm run finding -- <runId>
+
+npm run rehearsal        # 수신 종점 리허설 — 기동 + 표본 발신 + 증적
+npm run evidence         # 증적 조회만 (읽기 전용)
 ```
+
+**테스트·심사 발신은 `society.event/1.0+test`로 갈린다** — 저장되되 계산 입력에서 빠진다. 소급 삭제를 하지 않는 저장소에서는 **받기 전에 갈라야** 하고, 받은 뒤 정리하는 방식은 존재하지 않는다.
 
 **서술의 수치는 형판의 토큰에서만 온다**(I-1). 형판의 글자 부분에 숫자를 쓰면 검사에서 걸리고, 채우지 못한 토큰이 있으면 서술을 만들지 않는다 — 깨진 인용을 남기는 것보다 내지 않는 편이 낫다.
 
@@ -44,7 +49,7 @@ npm run finding -- <runId>
 | 문서 | 내용 |
 |---|---|
 | [**업무지시서**](docs/work-order.md) | **실행 단위 · 착수 조건 · 완료 기준 · 차단 관계.** §7에 회신 대기 항목과 그때까지 쓰는 가정 |
-| 질의–답변 ([1](docs/work-order-inquiry.md)·[2](docs/work-order-inquiry-2.md)·[3](docs/work-order-inquiry-3.md)·[4](docs/work-order-inquiry-4.md)·[5](docs/work-order-inquiry-5.md) / [답1](docs/work-order-answer.md)·[2](docs/work-order-answer-2.md)·[3](docs/work-order-answer-3.md)·[4](docs/work-order-answer-4.md)) | 계약이 선 경위. 수신 계약 전문(`whitelist/1.1`)은 답변서 §Q-1이 정본이다 |
+| 질의–답변 ([1](docs/work-order-inquiry.md)·[2](docs/work-order-inquiry-2.md)·[3](docs/work-order-inquiry-3.md)·[4](docs/work-order-inquiry-4.md)·[5](docs/work-order-inquiry-5.md) / [답1](docs/work-order-answer.md)·[2](docs/work-order-answer-2.md)·[3](docs/work-order-answer-3.md)·[4](docs/work-order-answer-4.md)·[5](docs/work-order-answer-5.md)) | 계약이 선 경위. 수신 계약 전문(`whitelist/1.1`)은 답변서 §Q-1이 정본이다 |
 | [자유 질의](docs/open-questions.md) | **D-5** — a_guild·ethos·mentor·afo·chofam ANS에 청하는 집계 15건과 회신 기록 |
 | [진행 가능 목록](docs/feasible-scope.md) · [구현 지시서 IR-1](docs/implementation-order.md) | 착수 가능·불가를 실측으로 가른 것과 라운드 목표 |
 | [Agent Card 규격 적용](docs/agent-card.md) · [ANS 생태계 지표](docs/ans-harmony-role.md) · [채널 에이전트](docs/society-channel-agents.md) | chofam 규격이 terra에 걸리는 부분 |

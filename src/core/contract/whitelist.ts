@@ -39,7 +39,27 @@ export const ENVELOPE_FIXED = {
  *
  * 코어는 환경을 읽지 않는다. 운영 값은 서버가 주입한다.
  */
-export const DEFAULT_DATASCHEMAS = ['society.event/1.0'] as const
+export const DEFAULT_DATASCHEMAS = ['society.event/1.0', 'society.event/1.0+test'] as const
+
+/**
+ * 테스트·심사 발신 표시 — 예약 `dataschema` 접미(5차 답변 R5-1).
+ *
+ * 리허설과 ANS 등록 심사가 실행성 skill을 부르면 그 발신이 `SOURCE`에 남고
+ * 지표 입력이 된다. **소급 삭제를 하지 않는 저장소에서는 받은 뒤 정리하는
+ * 방식이 존재하지 않으므로 받기 전에 갈라야 한다.**
+ *
+ * 토큰이 아니라 봉투로 가르는 이유 — **토큰은 90일마다 회전하고 데이터는
+ * 영구다.** 분류 근거는 분류 대상과 같은 수명을 가져야 한다. `dataschema`는
+ * 봉투에 남아 페이로드 해시와 함께 증적으로 보존된다.
+ *
+ * CloudEvents `dataschema`는 URI 참조이므로 접미를 붙여도 **봉투 키가 늘지
+ * 않는다** — 허용 9개는 그대로다.
+ */
+export const TEST_SCHEMA_SUFFIX = '+test'
+
+export function isTestSchema(dataschema: unknown): boolean {
+  return typeof dataschema === 'string' && dataschema.endsWith(TEST_SCHEMA_SUFFIX)
+}
 
 /** 파티 상태 9종. */
 export const PARTY_STATES = [
