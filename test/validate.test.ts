@@ -43,6 +43,28 @@ describe('가명 ID 알파벳 — RFC 4648 (R4-1)', () => {
   })
 })
 
+describe('whitelist/1.2 — consultedAt (IR-2 T①)', () => {
+  it('자문 봉투에 consultedAt이 실려 통과한다', () => {
+    expect(validate(stripUndefined(NORMAL.consult())).ok).toBe(true)
+  })
+
+  it('consultedAt이 없으면 거부된다 — 자문의 시간축이 이 필드에만 있다', () => {
+    const e = stripUndefined(NORMAL.consult())
+    delete (e['data'] as Record<string, unknown>)['consultedAt']
+    const verdict = validate(e)
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) {
+      expect(verdict.rejections).toContainEqual({ code: 'FIELD_MISSING', field: 'data.consultedAt' })
+    }
+  })
+
+  it('consultedAt이 RFC3339가 아니면 거부된다', () => {
+    const e = stripUndefined(NORMAL.consult())
+    ;(e['data'] as Record<string, unknown>)['consultedAt'] = '2026-08-02'
+    expect(validate(e).ok).toBe(false)
+  })
+})
+
 describe('유효 전이 쌍 — terra는 거부하지 않는다 (R3-7)', () => {
   it('불가능한 전이도 화이트리스트를 통과한다 — 의미적 정합은 발행 측 책임이다', () => {
     const e = NORMAL.transition()
@@ -63,8 +85,13 @@ describe('알려진 dataschema 집합', () => {
   })
 
   it('집합 밖은 무시하지 않고 거부한다', () => {
-    const verdict = validate({ ...NORMAL.transition(), dataschema: 'society.event/1.1' })
+    const verdict = validate({ ...NORMAL.transition(), dataschema: 'society.event/9.9' })
     expect(verdict.ok).toBe(false)
+  })
+
+  it('테스트 접미는 떼고 본다 — 분류이지 다른 계약이 아니다', () => {
+    expect(validate({ ...NORMAL.transition(), dataschema: 'society.event/1.1+test' }).ok).toBe(true)
+    expect(validate({ ...NORMAL.transition(), dataschema: 'society.event/9.9+test' }).ok).toBe(false)
   })
 })
 

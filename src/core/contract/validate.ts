@@ -8,6 +8,7 @@ import {
   PID_PATTERN,
   ROLE_KEY_PATTERN,
   UUID_V7_PATTERN,
+  baseSchema,
   type FieldSpec,
 } from './whitelist.js'
 import type { Rejection } from './reject.js'
@@ -28,7 +29,7 @@ export type ValidationResult =
   | { ok: true; envelope: Envelope }
   | { ok: false; rejections: Rejection[] }
 
-const RFC3339 =
+export const RFC3339 =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/
 
 /**
@@ -76,7 +77,11 @@ export function validate(
   }
 
   // 모르는 dataschema는 무시하지 않고 거부한다 — 버전 게이트다.
-  if (env['dataschema'] !== undefined && !knownDataschemas.includes(String(env['dataschema']))) {
+  // 테스트 접미는 떼고 본다 -- 분류이지 다른 계약이 아니다.
+  if (
+    env['dataschema'] !== undefined &&
+    !knownDataschemas.includes(baseSchema(String(env['dataschema'])))
+  ) {
     rejections.push({ code: 'UNKNOWN_DATASCHEMA', field: 'dataschema' })
   }
 
@@ -147,6 +152,9 @@ function checkField(value: unknown, spec: FieldSpec): Rejection['code'] | null {
       return Array.isArray(value) && value.every((v) => typeof v === 'number' && Number.isFinite(v))
         ? null
         : 'FIELD_TYPE'
+    case 'timestamp':
+      if (typeof value !== 'string') return 'FIELD_TYPE'
+      return RFC3339.test(value) ? null : 'FIELD_VALUE'
     case 'string':
       return typeof value === 'string' ? null : 'FIELD_TYPE'
   }

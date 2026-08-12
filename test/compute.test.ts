@@ -179,6 +179,29 @@ describe('지표 계산', () => {
     expect(usage.value['total']).toBe(4)
   })
 
+  it('자문 시간축은 consultedAt이다 — 봉투 time이 아니다 (R3-1)', () => {
+    const rows = [
+      // 7월 말 자문인데 판정 발신은 8월(기간 밖)이다.
+      obs({
+        metric: 'society.agent.consult',
+        occurredAt: '2026-08-02T00:00:00Z',
+        value: { channelKind: 'C1', adopted: true, consultedAt: '2026-07-30T00:00:00Z' },
+      }),
+      // 반대로 7월 발신인데 자문은 6월이다 -- 이전 기간 몫이다.
+      obs({
+        metric: 'society.agent.consult',
+        occurredAt: '2026-07-02T00:00:00Z',
+        value: { channelKind: 'C1', adopted: false, consultedAt: '2026-06-29T00:00:00Z' },
+      }),
+    ]
+    const usage = compute('consult.usage', input(rows), PERIOD)!
+    expect(usage.value['total']).toBe(1)
+
+    const adoption = compute('consult.adoption_rate', input(rows), PERIOD)!
+    // 기간 안의 자문 1건만 판정 분모에 든다.
+    expect(adoption.value).toMatchObject({ adopted: 1, decided: 1 })
+  })
+
   it('충원 시간 — expired로 끝난 건은 빠진다', () => {
     const rows = [
       obs({
@@ -315,6 +338,21 @@ describeDb('T-5 실행', () => {
       'SELECT run_hash FROM computation_run ORDER BY id LIMIT 1',
     )
     expect(after.rows[0]!.run_hash).toBe(before.rows[0]!.run_hash)
+  })
+
+  it('자문 이벤트가 저장되고 consult.usage가 산출된다 (IR-2 완료 판정)', async () => {
+    // 봉투 time은 2026-08-05, consultedAt은 2026-08-02다 -- C1의 72시간 지연.
+    const r = await ingest(stripUndefined(NORMAL.consult()), { pool })
+    expect(r.ok).toBe(true)
+
+    // 마감을 자문보다 앞에 두어도 자문 계열만 W+72h로 흡수된다(3차 답변 R3-1).
+    const period = { start: '2026-08-01T00:00:00Z', end: '2026-09-01T00:00:00Z' }
+    const run = await runComputation(period, '2026-08-03T00:00:00Z', pool)
+    const { rows } = await pool.query<{ value: { byChannel: Record<string, number> } }>(
+      `SELECT value FROM computation WHERE run_id = $1 AND indicator_key = 'consult.usage'`,
+      [run.runId],
+    )
+    expect(rows[0]!.value.byChannel).toMatchObject({ C1: 1 })
   })
 
   it('거부 기록이 시스템 건전성 지표의 원천이 된다', async () => {

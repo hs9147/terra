@@ -101,6 +101,10 @@ export async function runComputation(
  * **테스트·심사 발신은 빠진다**(5차 답변 R5-1). 스냅샷 신원에서도 빠져야
  * 리허설 한 번이 `runHash`를 흔들지 않는다 — 그러면 같은 실데이터의 재실행이
  * 다른 실행이 된다.
+ *
+ * **자문 계열만 마감이 `W+72h`다**(3차 답변 R3-1). C1은 판정 후 발신되므로
+ * 봉투 `time`이 자문보다 72시간 뒤다 — `W`로 자르면 기간 끝자락의 자문이
+ * 통째로 빠진다. 모든 consult가 균일하게 지연되므로 흡수가 성립한다.
  */
 async function loadInput(
   period: Period,
@@ -125,7 +129,10 @@ async function loadInput(
             s.event_id, s.content_hash,
             EXTRACT(EPOCH FROM (s.received_at - o.occurred_at)) AS lag_seconds
      FROM observation o JOIN source s ON s.id = o.source_id
-     WHERE o.occurred_at <= $1 AND NOT s.is_test
+     WHERE NOT s.is_test
+       AND (o.occurred_at <= $1
+            OR (o.metric = 'society.agent.consult'
+                AND o.occurred_at <= $1::timestamptz + interval '72 hours'))
      ORDER BY s.event_id`,
     [watermark],
   )

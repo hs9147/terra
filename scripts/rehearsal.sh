@@ -43,9 +43,9 @@ send() {
     || echo '(요청 실패)'
 }
 
-envelope() { # $1=id $2=data
-  printf '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m","parts":[{"kind":"data","data":{"specversion":"1.0","id":"%s","source":"society","type":"society.party.transition","time":"2026-07-15T09:00:00Z","subject":"%s","datacontenttype":"application/json","dataschema":"%s","data":%s}}]}}}' \
-    "$1" "$PARTY" "$SCHEMA_TEST" "$2"
+envelope() { # $1=id $2=data [$3=type] [$4=subject-json]
+  printf '{"jsonrpc":"2.0","id":1,"method":"message/send","params":{"message":{"role":"user","messageId":"m","parts":[{"kind":"data","data":{"specversion":"1.0","id":"%s","source":"society","type":"%s","time":"2026-07-15T09:00:00Z"%s,"datacontenttype":"application/json","dataschema":"%s","data":%s}}]}}}' \
+    "$1" "${3:-society.party.transition}" "${4-,\"subject\":\"$PARTY\"}" "$SCHEMA_TEST" "$2"
 }
 
 TRANSITION='{"partyPid":"'"$PARTY"'","from":"Recruiting","to":"Contracting","roleCount":3,"evidenceAttached":false}'
@@ -57,7 +57,13 @@ echo "── ② 같은 id 재전송 — 멱등"
 send "$(envelope 0192a1b2-c3d4-7e5f-8a9b-00000000b001 "$TRANSITION")"; echo
 echo "── ③ 계약 위반 — 실명이 섞인 이벤트 (저장 전 거부)"
 send "$(envelope 0192a1b2-c3d4-7e5f-8a9b-00000000b002 "$VIOLATION")"; echo
-echo "── ④ 인증 없는 요청"
+# whitelist/1.2 -- consultedAt이 실린다. subject는 금지이므로 비운다.
+CONSULT='{"channelKind":"C1","agentId":"mentor.tutor.v1","agentVersion":"1.4.0","adopted":true,"consultedAt":"2026-07-12T09:00:00Z"}'
+
+echo "── ④ 자문 이벤트 (whitelist/1.2)"
+send "$(envelope 0192a1b2-c3d4-7e5f-8a9b-00000000b004 "$CONSULT" society.agent.consult '')"; echo
+
+echo "── ⑤ 인증 없는 요청"
 curl -s --noproxy '*' -X POST "http://localhost:$PORT/a2a" -H 'content-type: application/json' \
   -d "$(envelope 0192a1b2-c3d4-7e5f-8a9b-00000000b003 "$TRANSITION")" || echo '(요청 실패)'
 echo; echo

@@ -1,5 +1,5 @@
 /**
- * 계약 적합성 픽스처 — `whitelist/1.1` 기준.
+ * 계약 적합성 픽스처 — `whitelist/1.2` 기준.
  *
  * society가 S-4 구현 직후 테스트를 발신하기로 했으므로(2차 답변 R-9) 이것이
  * 완료 판정의 정본은 아니다. 그때까지 terra가 자체 검증하는 근거이고,
@@ -82,6 +82,8 @@ export const NORMAL = {
         agentId: 'mentor.tutor.v1',
         agentVersion: '1.4.0',
         adopted: true,
+        // whitelist/1.2 -- 봉투 time은 판정 시점이고 자문 시각은 여기 있다.
+        consultedAt: '2026-08-02T09:00:00Z',
       },
       { subject: undefined },
     ),
