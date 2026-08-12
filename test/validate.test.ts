@@ -75,6 +75,20 @@ describe('유효 전이 쌍 — terra는 거부하지 않는다 (R3-7)', () => {
   })
 })
 
+describe('whitelist/1.3 — 등록 편성 (IR-3 T③)', () => {
+  it('reason=enrolled가 통과한다', () => {
+    expect(validate(NORMAL.enrolled()).ok).toBe(true)
+  })
+
+  it('열거 밖 값은 여전히 떨어진다 — 열거를 연 것이지 검사를 푼 것이 아니다', () => {
+    const e = NORMAL.enrolled()
+    ;(e['data'] as Record<string, unknown>)['reason'] = 'registered'
+    const verdict = validate(e)
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) expect(verdict.rejections[0]!.code).toBe('FIELD_VALUE')
+  })
+})
+
 describe('알려진 dataschema 집합', () => {
   it('전환기에는 복수 값을 허용한다', () => {
     const old = { ...NORMAL.transition(), dataschema: 'society.event/1.0' }

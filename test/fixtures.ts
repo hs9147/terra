@@ -1,5 +1,5 @@
 /**
- * 계약 적합성 픽스처 — `whitelist/1.2` 기준.
+ * 계약 적합성 픽스처 — `whitelist/1.3` 기준.
  *
  * society가 S-4 구현 직후 테스트를 발신하기로 했으므로(2차 답변 R-9) 이것이
  * 완료 판정의 정본은 아니다. 그때까지 terra가 자체 검증하는 근거이고,
@@ -56,6 +56,16 @@ export const NORMAL = {
       roleKey: 'illustration',
       action: 'joined',
       reason: 'selected',
+    }),
+
+  // whitelist/1.3 -- 솔로 파티의 등록 편성. 선발이 아니다(IR-3 T③).
+  enrolled: () =>
+    envelope('society.party.membership', {
+      partyPid: PID.party2,
+      participantPid: PID.participant,
+      roleKey: 'illustration',
+      action: 'joined',
+      reason: 'enrolled',
     }),
 
   recruitment: () =>
