@@ -156,7 +156,7 @@ export const CATALOG: IndicatorDef[] = [
     requiredEvents: ['society.agent.consult'],
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
-      'C1은 판정 후 1회(72시간 뒤), C2~C4는 즉시 발신된다 — 봉투 `time`은 판정 시점이므로 C1의 시간축이 그만큼 밀려 있다(3차 답변 R3-1·R3-6). 자문 시각은 `whitelist/1.2`의 `consultedAt`으로 들어온다.',
+      '봉투 `time`은 판정 시점이므로 기간은 `data.consultedAt`으로 나눈다 — C1은 판정 후 1회(72시간 뒤), C2~C4는 즉시 발신된다(3차 답변 R3-1·R3-6). 자문 계열의 마감은 `W+72h`로 흡수한다.',
     ],
   },
   {

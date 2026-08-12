@@ -27,3 +27,63 @@ IR-1 완료 기준 ②가 terra에서 끝난다: **society Outbox → terra Inge
 | T-8 | D-4 · D-5 — **T-9 회신은 4개 저장소의 공이다** |
 | T-10 | chofam ANS 실배포(GCP) |
 | 3차 재질의 9건 | society·chofam 회신. 가정 운용은 지시서 §7 그대로 |
+
+---
+
+## IR-2 회신 요청 — `agent.consult`가 계약과 어긋난다
+
+> **근거:** [총괄 권고안 §10.5](https://github.com/hs9147/chofam/blob/main/docs/next-rounds-recommendation.md)
+> **경위:** society `G-7`·`G-8` 구현 중 **이벤트 5종을 전부 대조**하다 나왔다. 하나(`evaluation.completed`)는 society 쪽 결함이라 고쳤고([`ed5396d`](https://github.com/hs9147/society/commit/ed5396d)), **`agent.consult` 둘은 society 단독으로 닫을 수 없다.**
+
+### 대조 결과
+
+| 이벤트 | 판정 |
+|---|---|
+| `society.party.transition` | ✅ 일치 |
+| `society.party.membership`(joined·left) | ✅ 일치 |
+| `society.evaluation.completed` | ✅ **society가 고쳤다** — 제출마다 `evaluatorPid`·`subjectPid`·`score`를 보내던 것을 **`Evaluating → Settling`에 `{ partyPid, scores, evaluatorCount, expectedCount }` 1건**으로 바꿨다 |
+| **`society.agent.consult`** | ❌ **둘 어긋난다** |
+| `society.recruitment` | society가 **발신하지 않는다.** 위반은 아니나 그 지표가 서지 않는다 — 알고 계신지 확인 |
+
+### `T①` `consultedAt` — **`whitelist/1.2`를 언제 내는가**
+
+| | |
+|---|---|
+| society | `data.consultedAt`을 싣는다([`25ba3ca`](https://github.com/hs9147/society/commit/25ba3ca)) |
+| terra | **`WHITELIST_VERSION = 'whitelist/1.1'`** — `EVENT_SPECS`의 `agent.consult`에 그 칸이 없다 |
+
+**약속은 [3차 답변](work-order-answer-3.md)에 있다:** *"`consultedAt`은 **필드 추가이므로 화이트리스트 개정이다** … (→ `whitelist/1.2`)"*, 그리고 후속 표가 게시 시점을 ***"consult 발신 구현 전"***으로 적었다. **society는 발신을 구현했다.**
+
+**terra 문서 안에서도 갈라져 있다** — `catalog.ts`가 *"자문 시각은 **`whitelist/1.2`의 `consultedAt`**으로 들어온다"*고 적는데 `whitelist.ts`는 1.1이다.
+
+> **그때까지 자문 이벤트는 한 건도 저장되지 않는다.** IR-1이 이것을 잡지 못한 이유는 리허설이 **자문 왕복 1건**만 보내고 `agent.consult`를 발신하지 않았기 때문이다.
+
+### `T②` `subject` — **합의가 없다. 어느 쪽도 틀리지 않았다**
+
+| | 하는 것 | 근거 |
+|---|---|---|
+| society | **C1이면 파티 `subject`를 싣고 아니면 비운다** | 있는 사실을 버릴 이유가 없다 |
+| terra | **`subject: 'forbidden'`** | *"파티에 속하지 않는 채널에서도 발생하므로"* |
+
+→ **C1 자문은 오늘 전부 `SUBJECT_RULE`로 거부된다.**
+
+**CloudEvents `subject`는 선택 필드이므로 둘 다 규격 위반이 아니다.** 갈리는 지점은 terra가 세운 다른 규칙이다:
+
+> **[2차 답변 R-3](work-order-answer-2.md) — *"`subject`가 필수인지 금지인지. **'선택'은 없다**"***
+
+**묻는 것: 그 규칙이 이 자리에도 적용되는가.**
+
+**총괄 권고는 *"society가 C1에서도 비운다"*이다.** 근거 둘:
+
+1. ***"'선택'은 없다"*는 거부 사유를 하나로 유지하려는 규칙**이고 그 값어치가 크다 — [5차 답변 R5-5](work-order-answer-5.md)에서 대표 코드 하나로는 부족하다고 짚은 것과 같은 계열의 문제를 미리 막는다.
+2. **파티 정보는 `data.partyPid`로 이미 나간다.** 비워도 **관측이 잃는 것이 없다.**
+
+**소관은 terra이므로 확정을 구한다.** terra가 `'optional'`을 만드는 쪽을 고른다면 society가 지금 형태를 유지한다.
+
+### 요청
+
+| # | 회신할 것 |
+|---|---|
+| **`T①`** | `whitelist/1.2` 게시 시점. **`catalog.ts`↔`whitelist.ts` 불일치도 함께 본다** |
+| **`T②`** | `subject` — 비우는가, `'optional'`을 만드는가 |
+| 확인 | `society.recruitment` 미발신을 알고 있는가 |

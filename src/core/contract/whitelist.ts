@@ -1,5 +1,5 @@
 /**
- * `whitelist/1.1` — society.event/1.0 수신 계약의 허용 필드 전문.
+ * `whitelist/1.2` — society 수신 계약의 허용 필드 전문.
  *
  * 정본은 [1차 답변서 §Q-1] 표 + [2차 답변서 R-1·R-2·R-3] 반영판이다.
  * 별도 사본 파일을 두지 않고 검증기에 직접 구현한다 — 정규화 방식이 정해지기
@@ -8,7 +8,7 @@
  * 이 파일은 코어다. 인프라를 import하지 않는다.
  */
 
-export const WHITELIST_VERSION = 'whitelist/1.1'
+export const WHITELIST_VERSION = 'whitelist/1.2'
 
 /** 봉투에 허용되는 키. 이 9개 외에는 거부한다 — CloudEvents 확장 속성을 받지 않는다. */
 export const ENVELOPE_KEYS = [
@@ -39,7 +39,7 @@ export const ENVELOPE_FIXED = {
  *
  * 코어는 환경을 읽지 않는다. 운영 값은 서버가 주입한다.
  */
-export const DEFAULT_DATASCHEMAS = ['society.event/1.0', 'society.event/1.0+test'] as const
+export const DEFAULT_DATASCHEMAS = ['society.event/1.0', 'society.event/1.1'] as const
 
 /**
  * 테스트·심사 발신 표시 — 예약 `dataschema` 접미(5차 답변 R5-1).
@@ -59,6 +59,18 @@ export const TEST_SCHEMA_SUFFIX = '+test'
 
 export function isTestSchema(dataschema: unknown): boolean {
   return typeof dataschema === 'string' && dataschema.endsWith(TEST_SCHEMA_SUFFIX)
+}
+
+/**
+ * 접미를 뗀 계약 버전.
+ *
+ * 알려진 집합은 **기본 버전만** 담는다 — 테스트 변종까지 설정에 나열하면
+ * 버전이 늘 때마다 항목이 배로 늘고, 하나를 빠뜨리면 그 조합만 조용히 거부된다.
+ */
+export function baseSchema(dataschema: string): string {
+  return dataschema.endsWith(TEST_SCHEMA_SUFFIX)
+    ? dataschema.slice(0, -TEST_SCHEMA_SUFFIX.length)
+    : dataschema
 }
 
 /** 파티 상태 9종. */
@@ -135,6 +147,7 @@ export type FieldSpec =
   | { kind: 'bool' }
   | { kind: 'boolOrNull' }
   | { kind: 'numberArray' }
+  | { kind: 'timestamp' }
   | { kind: 'string' }
 
 export type EventSpec = {
@@ -185,6 +198,10 @@ export const EVENT_SPECS: Record<string, EventSpec> = {
     },
   },
   // 파티에 속하지 않는 채널에서도 발생하므로 subject가 금지다.
+  //
+  // `consultedAt`이 whitelist/1.2에서 들어왔다(3차 답변 R3-1). 봉투 `time`은
+  // **판정 시점**이라 C1은 72시간 밀려 있고, 자문이 실제로 언제 일어났는지는
+  // 이 필드에만 있다 -- 이용률의 시간축이 여기서 나온다.
   'society.agent.consult': {
     subject: 'forbidden',
     data: {
@@ -192,6 +209,7 @@ export const EVENT_SPECS: Record<string, EventSpec> = {
       agentId: { kind: 'agentId' },
       agentVersion: { kind: 'string' },
       adopted: { kind: 'boolOrNull' },
+      consultedAt: { kind: 'timestamp' },
     },
   },
 }
