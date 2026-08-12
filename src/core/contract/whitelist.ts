@@ -33,13 +33,26 @@ export const ENVELOPE_FIXED = {
 /**
  * 알려진 `dataschema` 집합의 기본값.
  *
+ * **`dataschema`와 `whitelist/1.x`는 다른 축이다**(6차 답변 R6-2).
+ * `dataschema`는 society의 봉투 계약이고 `whitelist/1.x`는 terra가 받는
+ * `data`의 허용 키다. **`consultedAt` 추가는 후자만 올린다** — 봉투 구조가
+ * 바뀌지 않았으므로 `society.event/1.0` 그대로다. 3차 답변 R3-1이 *"`dataschema`가
+ * 오른다"*고 적은 것은 두 축을 하나로 본 것이고, 6차 답변이 정정했다.
+ *
+ * **필드 추가마다 올리면 안 되는 이유는 `+test`를 봉투에 둔 이유와 같다** —
+ * `dataschema`는 봉투에 남아 영구 보존되는 분류 축이고, 소급 삭제를 하지 않는
+ * 저장소에서 분류가 잘게 쪼개지면 되돌릴 수 없다.
+ *
  * 집합인 이유 — 버전 전환기에는 society가 전환을 끝낼 때까지 구 버전이 계속
  * 도착하므로 복수 값을 허용해야 한다(2차 답변 R-5). 종료는 society가 운영
  * 채널로 알리고, 그때 구 버전을 뺀다.
  *
+ * **테스트 변종은 여기 넣지 않는다** — 대조는 `baseSchema()`로 접미를 뗀 값에
+ * 하므로 `…+test` 항목은 영원히 매칭되지 않는 죽은 항목이 된다.
+ *
  * 코어는 환경을 읽지 않는다. 운영 값은 서버가 주입한다.
  */
-export const DEFAULT_DATASCHEMAS = ['society.event/1.0', 'society.event/1.1'] as const
+export const DEFAULT_DATASCHEMAS = ['society.event/1.0'] as const
 
 /**
  * 테스트·심사 발신 표시 — 예약 `dataschema` 접미(5차 답변 R5-1).

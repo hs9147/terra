@@ -90,7 +90,7 @@ describe('알려진 dataschema 집합', () => {
   })
 
   it('테스트 접미는 떼고 본다 — 분류이지 다른 계약이 아니다', () => {
-    expect(validate({ ...NORMAL.transition(), dataschema: 'society.event/1.1+test' }).ok).toBe(true)
+    expect(validate({ ...NORMAL.transition(), dataschema: 'society.event/1.0+test' }).ok).toBe(true)
     expect(validate({ ...NORMAL.transition(), dataschema: 'society.event/9.9+test' }).ok).toBe(false)
   })
 })

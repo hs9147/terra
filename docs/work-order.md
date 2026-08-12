@@ -1,10 +1,10 @@
-# 업무지시서 — terra v1.5
+# 업무지시서 — terra v1.6
 
 > **T-M1은 society M1과 동시에 착수한다.** 늦으면 M1~M3 구간의 전이가 영구히 관측되지 않는다 — 이벤트는 재생성되지 않는다.
 > **기준일:** 2026-08-12
 > **근거:** [확정 결정서](terra-confirmation.md) · [개발 기획서 v1.0](terra-develop-proposal.md) · [아키텍처 v1.0](terra-architecture.md) · [1차 답변서](work-order-answer.md) · [2차](work-order-answer-2.md)·[3차](work-order-answer-3.md)·[4차 답변서](work-order-answer-4.md) · [통합 구현 계획](../../chofam/docs/implementation-plan-build.md)
 > **선행 의존:** **해소됨.** 이벤트 스키마(D-3)가 `society.event/1.0`으로 확정됐다. **지금 착수한다**
-> **회신 대기:** 질의 50건이 전부 회신됐고, [IR-2 회신](work-order-inquiry-6.md)에서 **6차 4건이 새로 열렸다.** 넷 다 진행을 막지 않는다 — 가정으로 돌고 있다(§8)
+> **회신 대기:** **없다.** 질의 54건이 전부 회신됐다 — 6차 4건은 [6차 답변](work-order-answer-6.md)이 닫았다(§9)
 
 | 판 | 변경 |
 |---|---|
@@ -13,7 +13,8 @@
 | v1.2 | **[2차 답변](work-order-answer-2.md) 반영** — `evaluation.completed` 집계 스키마, 파티 상태 9종, `subject` 필수/금지, `adopted` 판정 규칙, 토큰 회전, 게시 임계, 테스트 발신 확정. **T-9(D-5 협의) 신설.** §7을 3차 재질의로 교체 |
 | v1.3 | **[3차](work-order-answer-3.md)·[4차 답변](work-order-answer-4.md) 반영** — 가명 알파벳 확정(RFC 4648), 전이 그래프 수신, **검수 반려율·유효 전이 쌍 밖 전이 신규 등록**, 게시 임계 AND 확정, `bus_event_id` 개정. §7을 회신 결과와 5차 대기로 교체 |
 | v1.4 | **[5차 답변](work-order-answer-5.md) 반영** — 테스트 발신 `+test` 분리(저장·계산 제외), 거부 응답 `violations`와 심각도 순 대표 코드, 리허설·증적 조회 신설. **회신 대기 0** |
-| **v1.5** | **[IR-2 반영](work-order-inquiry-6.md)** — `whitelist/1.2` 게시(`consultedAt`·자문 시간축·`W+72h`), **`subject: forbidden` 확정**, `dataschema` 전환기 복수 허용. **6차 질의 4건 신규** |
+| v1.5 | **[IR-2 반영](work-order-inquiry-6.md)** — `whitelist/1.2` 게시(`consultedAt`·자문 시간축·`W+72h`), **`subject: forbidden` 확정**, `dataschema` 전환기 복수 허용. **6차 질의 4건 신규** |
+| **v1.6** | **[6차 답변](work-order-answer-6.md) 반영** — `dataschema`는 `society.event/1.0` 유지(두 축 분리 확정), **화이트리스트 절 생성기 신설**(R6-4). **회신 대기 0** |
 
 ---
 
@@ -359,4 +360,50 @@ I-3(재현성)·I-5(추정치 표기)는 금지가 아니라 완료 기준으로
 |---|---|
 | society | `whitelist/1.2` 발신 · `+test` 봉투 · `violations` 저장 · **`subject` 비우기** · R6-1~R6-3 |
 | chofam | 규격 §7.1 문언 정정 · 점검기 V4-E3 조건화 |
+| 4개 저장소 | [D-5 집계 제공 계약](open-questions.md) 5건 — T-9 |
+
+---
+
+## 9. 6차 답변 반영 — 2026-08-12
+
+> **회신:** [6차 답변서](work-order-answer-6.md) — 4건 전부 회신. **총괄 오류 셋(㉠ `partyPid` 근거 · ㉡ `minAggregation` 기제 · ㉢ 리허설 반입)이 정정됐고, 결론은 셋 다 유지된다.**
+
+| # | 답 | terra 반영 |
+|---|---|---|
+| **R6-1** | **싣지 않는다.** society `gateway.ts`에서 확인 — 파티는 `subject`로만 나간다. **어긋남은 둘이고 셋이 아니다** | 없음. `subject: 'forbidden'` 그대로 |
+| **R6-2** | **`society.event/1.0` 유지.** `dataschema`(society, 봉투 계약)와 `whitelist/1.x`(terra, `data` 허용 키)는 **다른 축**이고 3차 R3-1이 둘을 하나로 봤다 | `DEFAULT_DATASCHEMAS`에서 `1.1` 제거. **`catalog.ts` 주의점 3건도 정정** — 별도 유형 신설도 `dataschema`가 아니라 `whitelist/1.x`를 올린다 |
+| **R6-3** | **`evaluatorCount`도 0이다 — 구조적으로.** 역할 보유자 1명 이하면 자기평가 금지로 `evaluation` 행이 생기지 않는다 | 없음. **상한을 걸지 않는다** — 1을 넘으면 계약이 깨진 신호이고, 잘라 숨기면 그 신호가 사라진다 |
+| **R6-4** | **IR-2 §1이 틀렸다.** 정본은 society가 한 파일로 내되 **화이트리스트 절의 바이트는 terra가 생성해 넘긴다** | **생성기 신설** — `npm run contract:export` |
+
+### R6-4 — 화이트리스트 절 생성기
+
+**손으로 적지 않는다.** `src/core/contract/publish.ts`가 `whitelist.ts`를 **읽어서** 낸다 — 옮겨 적기가 하나라도 있으면 *"두 곳이 같은 사실을 말하면 반드시 어긋난다"*는 이 조치의 근거가 없어진다.
+
+| | |
+|---|---|
+| 담는 것 | `whitelistVersion` · 알려진 `dataschema`와 `+test` 접미 · 봉투 허용 키와 고정값 · 종별 형식(정규식) · **이벤트 5종의 `subject` 규칙과 `data` 허용 키 전부** |
+| **담지 않는 것** | **상태 9종·전이 그래프** — 정본이 society의 `ALLOWED_TRANSITIONS`다. terra가 가진 것은 사본이므로 정본 파일에 싣지 않는다 |
+| 결정론 | 키를 정렬한다 — `whitelist.ts`의 키 순서 변경은 의미 변화가 아니므로 **파일 바이트가 흔들리면 안 된다.** 배열 순서는 보존한다 |
+| 검사 | 이벤트 종류·`data` 키가 하나라도 빠지면 테스트가 걸린다. **사본으로 굳는 것을 막는 유일한 장치다** |
+
+**남은 절반은 대기다** — 정본 파일이 society에 서면 픽스처 + 정본 해시 기록. 그때까지 *"사본 없이 직접 구현"* 유지([3차 답변 R3-5](work-order-answer-3.md)).
+
+### 한 줄만 반영하지 않았다 — `DEFAULT_DATASCHEMAS`의 `+test`
+
+R6-2가 `['society.event/1.0', 'society.event/1.0+test']`로 *"되돌린다"*고 적었으나 **`['society.event/1.0']`만 둔다.** 이유 둘:
+
+| # | |
+|---|---|
+| ① | **되돌리는 것이 아니다.** 원래 값이 `['society.event/1.0']`이었고([`bede189`](https://github.com/hs9147/terra/commit/bede189)) `+test`가 들어간 적이 없다 |
+| ② | **죽은 항목이 된다.** `validate()`는 `baseSchema()`로 접미를 뗀 값에 대조하므로 `…+test` 항목은 **영원히 매칭되지 않는다.** [5차 답변 R5-1](work-order-answer-5.md) 반영 때 *"테스트 변종까지 나열하면 버전이 늘 때마다 항목이 배로 늘고, 하나를 빠뜨리면 그 조합만 조용히 거부된다"*는 이유로 일부러 뺀 자리다 |
+
+**분류가 도는 것은 그대로 확인된다** — `society.event/1.0+test`가 통과하고 `society.event/9.9+test`가 거부되는 것이 테스트에 있다.
+
+### 남은 것 — 다른 저장소 몫
+
+| 수신 | 항목 |
+|---|---|
+| society | `subject` 비우기 · `whitelist/1.2` 발신 · `+test` 봉투 · `violations` 저장 · **정본 파일 게시**(terra 절 바이트를 그대로 싣는다) |
+| chofam | 규격 §7.1 문언 정정 · 점검기 V4-E3 조건화 · **조율 절차 2건 반영**(지시 전 대상 저장소 수신 · 안전 근거는 코드 인용) |
+| 주관자 | D-4 임계 값(30·10) |
 | 4개 저장소 | [D-5 집계 제공 계약](open-questions.md) 5건 — T-9 |
