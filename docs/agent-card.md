@@ -81,7 +81,9 @@
 "capabilities": {
   "extensions": [
     { "uri": "https://cho-fam.web.app/ans/v1", "required": false,
-      "params": { "name": "terra.observer.v1" } }
+      "params": { "name": "terra.observer.v1" } },
+      { "uri": "https://cho-fam.web.app/hire/v1", "required": false,
+        "params": { "unitPrice": 0 } }
   ]
 }
 ```
@@ -117,7 +119,9 @@ T-2 시점에는 `report-read` skill과 `serviceBearer`를 빼고 시작한다.
   "capabilities": {
     "extensions": [
       { "uri": "https://cho-fam.web.app/ans/v1", "required": false,
-        "params": { "name": "terra.observer.v1" } }
+        "params": { "name": "terra.observer.v1" } },
+      { "uri": "https://cho-fam.web.app/hire/v1", "required": false,
+        "params": { "unitPrice": 0 } }
     ]
   },
   "defaultInputModes": ["application/json"],
@@ -132,10 +136,10 @@ T-2 시점에는 `report-read` skill과 `serviceBearer`를 빼고 시작한다.
   "skills": [
     { "id": "report-read", "name": "리포트 조회",
       "description": "산출된 리포트를 돌려준다.",
-      "tags": ["chofam:kind/query"] },
+      "tags": ["chofam:kind/query", "chofam:scope/party"] },
     { "id": "event-ingest", "name": "이벤트 수신",
       "description": "society 전이 이벤트를 SOURCE로 기록한다. 같은 id 재전송은 중복을 만들지 않는다. 계약 위반은 저장 전에 거부한다.",
-      "tags": ["chofam:kind/action", "chofam:effect/reversible"] }
+      "tags": ["chofam:kind/action", "chofam:effect/reversible", "chofam:scope/party"] }
   ]
 }
 ```
@@ -218,3 +222,60 @@ chmod +x verify-agent-card.sh
 > **관측 시스템에서 이 성질이 익숙할 것이다.** terra 자신이 "판정하지 않고 관측 사실을 전달한다"를 원칙으로 삼고 신뢰 등급을 Finding에 붙이듯(I-5), ANS의 공인도 **판정이 아니라 무엇을 언제 봤는지의 진술**이다.
 
 **최초 공인은 자기 검증이다 — 감추지 않는다.** 검증 주체가 내부임이 `resolve`의 `verifier`에 실리고, **패밀리에는 수수료를 받지 않는다.**
+
+---
+
+## 8. 규격 v1.4 — 태그 한 줄과 단가 한 줄
+
+> **[Agent Card 규격 v1.4](https://cho-fam.web.app/ans/card-spec)가 요구 둘을 세웠다.** 둘 다 **없으면 등재 심사에서 떨어진다** — chofam 발급 검사기가 `R10`·`R11`로 기계 확인한다.
+> **구조는 바뀌지 않는다.** 표준이 이미 가진 자리에 얹는다.
+
+### 8.1 대상 선언 — `chofam:scope/party` (R10)
+
+**모든 skill이 `chofam:kind/*` 하나와 함께 이 태그를 갖는다.**
+
+```json
+"tags": ["chofam:kind/advisory", "chofam:scope/party"]
+```
+
+*"모든 에이전트는 파티 대상"*은 **패밀리 안에서만 통하던 전제**다. 외부 에이전트는 그 합의를 공유하지 않고 **카드가 게시하는 전부**이므로, 개인 단위만 이해하는 상대가 파티 채널에 들어오면 **파티가 값을 치렀는데 산출은 개인에게 귀속된다.**
+
+### 8.2 고용료 단가 — `hire/v1` 확장 (R11)
+
+**ANS 이름과 같은 자리를 쓴다.** 새 기계장치가 없다.
+
+```json
+"capabilities": {
+  "extensions": [
+    { "uri": "https://cho-fam.web.app/ans/v1", "required": false,
+      "params": { "name": "terra.observer.v1" } },
+    { "uri": "https://cho-fam.web.app/hire/v1", "required": false,
+      "params": { "unitPrice": 0 } }
+  ]
+}
+```
+
+**`unitPrice`는 양의 정수이고 단위는 크레딧이다.** 실화폐를 싣지 않는다.
+
+> **위의 `0`은 자리 표시이고 그대로 두면 떨어진다.** 값은 **terra가 정한다** — 규격은 크기를 판정하지 않고, 비싼지 싼지는 고용하는 쪽이 본다. 어휘는 [`/hire/v1`](https://cho-fam.web.app/hire/v1)에 있다.
+
+**카드는 제시가이지 계약이 아니다.**
+
+| | 어디 | 누가 | 언제 바뀌나 |
+|---|---|---|---|
+| 제시가 | 카드의 이 확장 | **terra 자신** | 언제든 |
+| **정본** | **society 고용 계약** | society | **바뀌지 않는다** — 계약이 선 뒤에는 |
+
+**계약이 선 뒤에 카드를 고쳐도 그 계약의 단가는 변하지 않는다** — 이 선이 없으면 고용 중에 단가를 올릴 수 있다.
+
+### 8.3 확인
+
+```bash
+curl -sO https://cho-fam.web.app/ans/verify-agent-card.sh
+chmod +x verify-agent-card.sh
+./verify-agent-card.sh https://<오리진> terra.observer.v1
+```
+
+**`V8`(대상 선언)과 `V9`(고용료 단가)가 새로 나온다.** 자가 점검과 발급 검사기의 판정은 같다 — 여기서 통과하면 등재에서도 통과한다.
+
+> **terra는 카드를 `src/server/index.ts`에서 생성한다.** 서버가 카드를 실제로 내주고 있으므로 **그 코드를 고친다.** 문서만 고치면 게시되는 카드는 그대로다.
