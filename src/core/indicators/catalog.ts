@@ -56,7 +56,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       'terra 관측 시작 이전의 참여는 신규로 잡힌다 — 기준선 구간의 유입은 과대 계상된다.',
-      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 온다 — 그때 오르는 것은 `whitelist/1.x`이고 `dataschema`가 아니다(6차 답변 R6-2).',
     ],
   },
   {
@@ -69,7 +69,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       '재참여는 미래에 일어난다 — 관측 창이 짧으면 분모만 쌓이고 분자가 늦게 붙어 낮게 나온다.',
-      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 온다 — 그때 오르는 것은 `whitelist/1.x`이고 `dataschema`가 아니다(6차 답변 R6-2).',
     ],
   },
   {
@@ -82,7 +82,7 @@ export const CATALOG: IndicatorDef[] = [
     minAggregation: DEFAULT_MIN_AGGREGATION,
     caveats: [
       'withdrew와 expired의 구분은 society의 판정이다 — terra는 그 판정을 검증하지 않는다.',
-      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 오고 `dataschema`가 오른다.',
+      '`party.membership`의 참여자는 사람이다 — 계약 보장(4차 답변 R4-2). 에이전트는 이 이벤트로 오지 않으며, 고용이 확정되면 별도 유형으로 온다 — 그때 오르는 것은 `whitelist/1.x`이고 `dataschema`가 아니다(6차 답변 R6-2).',
     ],
   },
   {
