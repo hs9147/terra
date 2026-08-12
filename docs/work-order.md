@@ -407,3 +407,48 @@ R6-2가 `['society.event/1.0', 'society.event/1.0+test']`로 *"되돌린다"*고
 | chofam | 규격 §7.1 문언 정정 · 점검기 V4-E3 조건화 · **조율 절차 2건 반영**(지시 전 대상 저장소 수신 · 안전 근거는 코드 인용) |
 | 주관자 | D-4 임계 값(30·10) |
 | 4개 저장소 | [D-5 집계 제공 계약](open-questions.md) 5건 — T-9 |
+
+---
+
+## 10. IR-3 업무지시 — 2026-08-12
+
+`whitelist/1.2`가 섰고 6차 답변의 넷이 반영됐다. **이 라운드에 terra가 할 일은 하나다.**
+
+### T③ `X-3` — `membership.reason`에 등록에 해당하는 값이 없다
+
+society `7ff001a`가 8차 답변 `Q8-3`에 따라 **솔로 파티를 `Draft`에서 만들어 `Recruiting`으로 전이시킨다.** 그래서 `society.party.transition`이 나가고 **파티의 존재는 terra가 본다.** 계약 변경 없이 해결된 부분이다.
+
+**그런데 그 파티에 누가 있는지는 나가지 못한다.**
+
+```
+src/core/contract/whitelist.ts
+  'society.party.membership': {
+    reason: { kind: 'enum', values: ['selected', 'withdrew', 'expired'] },
+  }
+```
+
+솔로 파티의 역할은 **선발되지 않았다.** 사람이 등록되면서 함께 선 것이다. 셋 중 어느 것도 그 사실이 아니고, society는 **지어내 보내지 않기로 하고 발신을 보류했다** — 지어내면 `FIELD_NOT_ALLOWED`로 전부 거부되고 실패 큐만 쌓인다. society 시험이 지금 `membership` 0건을 고정해 두고 있다.
+
+**그 판단이 맞다. 그래서 열거를 여는 것은 terra 쪽 일이다.**
+
+| 할 것 | 내용 |
+|---|---|
+| `whitelist/1.3` | `society.party.membership`의 `reason`에 **등록에 해당하는 값**을 추가. society 요청 어휘는 `registered` |
+| 시험 | 새 값이 통과하고, 열거 밖 값은 여전히 `FIELD_NOT_ALLOWED`로 떨어진다 |
+| 지표 영향 판정 | **`action = 'joined'`로 세는 지표들이 솔로 파티를 어떻게 셀 것인가** — 아래 |
+
+#### 판정이 필요한 것 — 새 값이 지표를 움직인다
+
+`src/core/compute/indicators.ts`가 `action = 'joined'`로 신규 참여자·활성 참여자를 센다. 솔로 파티의 등록이 `joined`로 들어오면 **모든 신규 가입자가 신규 파티 참여자로 잡힌다.** 그것이 맞는 셈인지, 아니면 `reason`으로 갈라야 하는지는 **지표 소유자의 판단이다.**
+
+> 총괄은 값의 이름만 요청한다. **세는 방식은 terra가 정한다**(`R7`). 다만 어느 쪽이든 **판정을 문서에 남겨 달라** — 등록이 참여로 잡히는지 아닌지는 나중에 숫자만 보고는 알 수 없다.
+
+#### 어휘 충돌 주의 — 같은 낱말이 두 곳에 있다
+
+`registered`는 **ANS `tier`의 값이기도 하다**(`registered` / `certified`, [ANS 규격 §5.2](https://github.com/hs9147/chofam/blob/main/docs/ans-spec.md)). 같은 낱말이 **이름 등재 등급**과 **파티 참여 사유** 두 곳에서 서로 다른 것을 뜻하게 된다.
+
+terra 쪽에서 다른 낱말이 낫다고 보면 **그렇게 정하고 society에 회신하라.** 발신 쪽은 아직 보류 상태라 바꾸는 비용이 없다. **지금이 가장 싼 시점이다.**
+
+### 대기
+
+`whitelist/1.3`이 서면 society가 곧바로 발신을 연다. **그 전까지 솔로 파티의 구성은 지표에 없다** — 파티 수는 늘고 참여자는 늘지 않는 구간이 지금 이미 생기고 있다.
