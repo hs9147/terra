@@ -202,6 +202,38 @@ describe('지표 계산', () => {
     expect(adoption.value).toMatchObject({ adopted: 1, decided: 1 })
   })
 
+  it('등록 편성은 참여로 세지 않는다 (IR-3 T③)', () => {
+    const rows = [
+      obs({
+        metric: 'society.party.membership',
+        value: { action: 'joined', reason: 'selected' },
+        partyPid: PID.party,
+        participantPid: PID.participant,
+      }),
+      // 솔로 파티의 등록 -- 같은 기간, 다른 사람. 참여가 아니다.
+      obs({
+        metric: 'society.party.membership',
+        value: { action: 'joined', reason: 'enrolled' },
+        partyPid: PID.party2,
+        participantPid: 'SOLOAAAAA234567BCDEFGHJKLM',
+      }),
+    ]
+    expect(compute('participant.inflow', input(rows), PERIOD)!.value['count']).toBe(1)
+
+    // 이탈률의 분모에서도 빠진다 -- 들면 가입자 수만큼 희석된다.
+    const withLeave = [
+      ...rows,
+      obs({
+        metric: 'society.party.membership',
+        value: { action: 'left', reason: 'withdrew' },
+        partyPid: PID.party,
+        participantPid: PID.participant,
+      }),
+    ]
+    const dropout = compute('party.dropout_rate', input(withLeave), PERIOD)!
+    expect(dropout.value).toMatchObject({ withdrew: 1, joined: 1 })
+  })
+
   it('충원 시간 — expired로 끝난 건은 빠진다', () => {
     const rows = [
       obs({

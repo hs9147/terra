@@ -57,6 +57,23 @@ function consultedIn(o: Observation, p: Period): boolean {
   return at >= p.start && at < p.end
 }
 
+/**
+ * 참여로 세는 편성 — **등록은 참여가 아니다**(IR-3 T③ 판정).
+ *
+ * 솔로 파티는 사람이 등록될 때 함께 생기고 그 사람이 자기 역할에 선다
+ * (`reason: 'enrolled'`). 그것을 `joined`로 세면 **신규 참여자가 신규
+ * 가입자와 같은 수가 된다** — 협업이 일어나지 않았는데 일어난 것처럼 읽힌다.
+ *
+ * 세 지표에 같은 규칙을 적용한다. 지표마다 다르게 하면 어느 숫자가 등록을
+ * 포함하는지가 지표별로 갈리고, **숫자만 보고는 알 수 없다.**
+ *
+ * `party.dropout_rate`에서 특히 그렇다 — 등록이 분모에 들면 이탈률이
+ * 가입자 수만큼 희석된다.
+ */
+function isParticipation(o: Observation): boolean {
+  return o.value['action'] === 'joined' && o.value['reason'] !== 'enrolled'
+}
+
 function ratio(numerator: number, denominator: number): number | null {
   return denominator === 0 ? null : numerator / denominator
 }
@@ -81,7 +98,7 @@ type Calc = (input: EngineInput, period: Period) => Computed
 const CALCS: Record<string, Calc> = {
   'participant.inflow': (input, period) => {
     const joins = input.observations
-      .filter((o) => o.metric === T.membership && o.value['action'] === 'joined')
+      .filter((o) => o.metric === T.membership && isParticipation(o))
       .filter((o) => o.participantPid !== null)
     // 참여자별 최초 joined가 이 기간 안이면 신규다. 스냅샷 전체를 보므로
     // 이전 기간에 이미 나타난 사람은 걸러진다.
@@ -99,7 +116,7 @@ const CALCS: Record<string, Calc> = {
       (o) => o.metric === T.transition && o.value['to'] === 'Completed' && o.partyPid !== null,
     )
     const joins = input.observations.filter(
-      (o) => o.metric === T.membership && o.value['action'] === 'joined' && o.participantPid !== null,
+      (o) => o.metric === T.membership && isParticipation(o) && o.participantPid !== null,
     )
 
     // 분모 — 그 기간에 완료된 파티에 참여했던 사람.
@@ -133,7 +150,7 @@ const CALCS: Record<string, Calc> = {
 
   'party.dropout_rate': (input, period) => {
     const ms = input.observations.filter((o) => o.metric === T.membership && inPeriod(o, period))
-    const joined = ms.filter((o) => o.value['action'] === 'joined').length
+    const joined = ms.filter(isParticipation).length
     // expired는 이탈로 보지 않는다 — 판정은 society가 한다.
     const withdrew = ms.filter(
       (o) => o.value['action'] === 'left' && o.value['reason'] === 'withdrew',

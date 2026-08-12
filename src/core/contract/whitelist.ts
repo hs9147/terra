@@ -8,7 +8,7 @@
  * 이 파일은 코어다. 인프라를 import하지 않는다.
  */
 
-export const WHITELIST_VERSION = 'whitelist/1.2'
+export const WHITELIST_VERSION = 'whitelist/1.3'
 
 /** 봉투에 허용되는 키. 이 9개 외에는 거부한다 — CloudEvents 확장 속성을 받지 않는다. */
 export const ENVELOPE_KEYS = [
@@ -181,6 +181,15 @@ export const EVENT_SPECS: Record<string, EventSpec> = {
       evidenceAttached: { kind: 'bool' },
     },
   },
+  // `enrolled`가 whitelist/1.3에서 들어왔다(IR-3 T③). 솔로 파티의 역할은
+  // **선발되지 않았다** — 사람이 등록되면서 함께 선 것이므로 `selected`가
+  // 사실이 아니다. society가 지어내 보내지 않고 발신을 보류한 판단이 옳았다.
+  //
+  // 낱말이 `registered`가 아닌 이유 — 그 낱말은 ANS `tier`(등재 등급)와
+  // D-5의 `work.registered`에 이미 있다. **셋째 뜻을 얹으면 어느 뜻인지가
+  // 문맥에 딸린다.** 뜻은 society 요청 그대로 "등록"이고 낱말만 비켰다.
+  //
+  // **`enrolled`는 참여로 세지 않는다** — `isParticipation()` 참조(indicators.ts).
   'society.party.membership': {
     subject: 'required',
     data: {
@@ -188,7 +197,7 @@ export const EVENT_SPECS: Record<string, EventSpec> = {
       participantPid: { kind: 'pid' },
       roleKey: { kind: 'roleKey' },
       action: { kind: 'enum', values: ['joined', 'left'] },
-      reason: { kind: 'enum', values: ['selected', 'withdrew', 'expired'] },
+      reason: { kind: 'enum', values: ['selected', 'enrolled', 'withdrew', 'expired'] },
     },
   },
   // guildPid는 제거됐다 — 개발 기획서 §4의 어느 지표도 길드로 나누지 않는다(2차 답변 R-2).

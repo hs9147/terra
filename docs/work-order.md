@@ -1,4 +1,4 @@
-# 업무지시서 — terra v1.6
+# 업무지시서 — terra v1.7
 
 > **T-M1은 society M1과 동시에 착수한다.** 늦으면 M1~M3 구간의 전이가 영구히 관측되지 않는다 — 이벤트는 재생성되지 않는다.
 > **기준일:** 2026-08-12
@@ -14,7 +14,8 @@
 | v1.3 | **[3차](work-order-answer-3.md)·[4차 답변](work-order-answer-4.md) 반영** — 가명 알파벳 확정(RFC 4648), 전이 그래프 수신, **검수 반려율·유효 전이 쌍 밖 전이 신규 등록**, 게시 임계 AND 확정, `bus_event_id` 개정. §7을 회신 결과와 5차 대기로 교체 |
 | v1.4 | **[5차 답변](work-order-answer-5.md) 반영** — 테스트 발신 `+test` 분리(저장·계산 제외), 거부 응답 `violations`와 심각도 순 대표 코드, 리허설·증적 조회 신설. **회신 대기 0** |
 | v1.5 | **[IR-2 반영](work-order-inquiry-6.md)** — `whitelist/1.2` 게시(`consultedAt`·자문 시간축·`W+72h`), **`subject: forbidden` 확정**, `dataschema` 전환기 복수 허용. **6차 질의 4건 신규** |
-| **v1.6** | **[6차 답변](work-order-answer-6.md) 반영** — `dataschema`는 `society.event/1.0` 유지(두 축 분리 확정), **화이트리스트 절 생성기 신설**(R6-4). **회신 대기 0** |
+| v1.6 | **[6차 답변](work-order-answer-6.md) 반영** — `dataschema`는 `society.event/1.0` 유지(두 축 분리 확정), **화이트리스트 절 생성기 신설**(R6-4). **회신 대기 0** |
+| **v1.7** | **[IR-3 반영](work-order-inquiry-7.md)** — `whitelist/1.3`(`membership.reason`에 `enrolled`), **등록은 참여로 세지 않는다는 판정**. `dataschema`는 오르지 않는다 |
 
 ---
 
@@ -452,3 +453,23 @@ terra 쪽에서 다른 낱말이 낫다고 보면 **그렇게 정하고 society�
 ### 대기
 
 `whitelist/1.3`이 서면 society가 곧바로 발신을 연다. **그 전까지 솔로 파티의 구성은 지표에 없다** — 파티 수는 늘고 참여자는 늘지 않는 구간이 지금 이미 생기고 있다.
+
+### IR-3 처리 — 2026-08-12
+
+> **회신:** [IR-3 회신](work-order-inquiry-7.md) — `T③` 완료. **신규 질의 없음.**
+
+| 요청 | 결과 |
+|---|---|
+| 어휘 | **`enrolled`.** `registered`는 ANS `tier`와 **D-5 `work.registered`** 두 곳에서 이미 다른 것을 뜻한다 — IR-3이 짚은 것보다 하나 더 있었다. 뜻은 society 요청 그대로이고 낱말만 비켰다 |
+| `whitelist/1.3` | `membership.reason` = `['selected', 'enrolled', 'withdrew', 'expired']`. **`dataschema`는 오르지 않는다** — [R6-2](work-order-answer-6.md)의 두 축 분리 규칙 첫 적용 |
+| 시험 | `enrolled` 통과 · **열거 밖은 여전히 `FIELD_VALUE`** — 열거를 연 것이지 검사를 푼 것이 아니다 |
+| **셈법 판정** | **등록은 참여로 세지 않는다.** 세 지표(`participant.inflow`·`participant.rejoin_rate`·`party.dropout_rate`)에 **같은 규칙** — `isParticipation()` 한 곳 |
+| 정본 절 | **손대지 않았다.** R6-4 생성기가 `whitelist.ts`를 읽으므로 1.3과 `enrolled`를 이미 낸다 — 생성기를 둔 이유의 첫 확인 |
+
+**판정 근거:** 가입자 100명 중 5명이 실제 파티에 참여한 달이면, 세는 쪽은 `participant.inflow`를 **100**으로 만든다 — *"100명이 참여를 시작했다"*는 사실이 아니다. 더 나쁜 것은 최초 관측이 등록 시점으로 밀려 **그 사람의 실제 참여가 신규로 잡히지 않는 것**이다. `party.dropout_rate`에서는 분모가 가입자 수만큼 부풀어 이탈률이 희석된다.
+
+**판정은 지표 정의문과 주의점에 실린다** — 주의점이 `definitionHash`에 들어가므로 **지표 버전이 오르고 과거 실행은 옛 버전 그대로 남는다**(I-4). 등록을 세는지가 버전에 묶인다.
+
+**IR-3이 기대한 간극은 닫히지 않는다** — 솔로 파티가 늘면 `party.*`의 분모는 늘고 `participant.*`는 늘지 않는다. **그것이 사실이라 그대로 둔다.** 닫힌 것은 다른 쪽이다: 솔로 파티의 **구성이 관측에 기록된다.** 등록자 수 지표는 **만들지 않았다** — 요청되지 않았고, 데이터는 저장되므로 필요가 서면 등록만 하면 된다.
+
+**society가 할 것:** `'registered'` → `'enrolled'` 한 낱말 · 보류한 `membership` 발신 열기 · 정본 절에 생성기 출력 싣기.
