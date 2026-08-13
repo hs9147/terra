@@ -61,6 +61,19 @@ describeDb('A2A 서버', () => {
     expect(card.skills).toHaveLength(1)
   })
 
+  it('V8 — 모든 skill이 kind 하나와 chofam:scope/party를 함께 단다 (R10)', async () => {
+    // **실제로 내주는 카드**를 본다 -- 문서만 고치면 게시되는 카드는 그대로다.
+    // 여기서 걸리게 두는 이유는 하나다: 빠뜨린 카드가 **등재 심사가 아니라
+    // 시험에서** 먼저 걸려야 한다.
+    const card = await fetch(`${base}/.well-known/agent-card.json`).then((r) => r.json())
+    expect(card.skills.length).toBeGreaterThan(0)
+    for (const skill of card.skills) {
+      const kinds = skill.tags.filter((t: string) => t.startsWith('chofam:kind/'))
+      expect(kinds, skill.id).toHaveLength(1)
+      expect(skill.tags, skill.id).toContain('chofam:scope/party')
+    }
+  })
+
   it('카드는 오리진 루트에 있고 A2A 경로 아래가 아니다 (RFC 8615)', async () => {
     // ANS 프로브는 이 자리만 본다.
     expect((await fetch(`${base}/a2a/.well-known/agent-card.json`)).status).toBe(404)

@@ -14,9 +14,25 @@ export type CardSkill = {
   id: string
   name: string
   description: string
-  /** `chofam:kind/*`를 정확히 하나 갖는다. 실행이면 `chofam:effect/*`도 갖는다. */
+  /**
+   * `chofam:kind/*`를 정확히 하나 갖고, **`chofam:scope/party`를 함께 갖는다**
+   * (규격 v1.6 §8.1의 `R10`). 실행이면 `chofam:effect/*`도 갖는다.
+   */
   tags: string[]
 }
+
+/**
+ * 대상 선언 — **모든 skill이 단다**(`R10`).
+ *
+ * *"모든 에이전트는 파티 대상"*은 **패밀리 안에서만 통하던 전제**다. 외부
+ * 에이전트에게는 카드가 게시하는 것이 전부이므로, 개인 단위만 이해하는 상대가
+ * 파티 채널에 들어오면 **파티가 값을 치렀는데 산출은 개인에게 귀속된다.**
+ *
+ * terra의 위치가 *"규칙의 예외가 아니라 미적용"*이라는 정리와 어긋나지 않는다
+ * (IR-2 §5) — 미적용은 **대상이 아직 없다**는 뜻이지 대상이 개인이라는 뜻이
+ * 아니다. 대상이 생기면 그것은 파티다.
+ */
+const SCOPE_PARTY = 'chofam:scope/party'
 
 /**
  * 이벤트 수신 — **실행이다.**
@@ -29,7 +45,7 @@ export const INGEST_SKILL: CardSkill = {
   name: '이벤트 수신',
   description:
     'society 전이 이벤트를 SOURCE로 기록한다. 같은 id 재전송은 중복을 만들지 않는다. 계약 위반은 저장 전에 거부한다.',
-  tags: ['chofam:kind/action', 'chofam:effect/reversible'],
+  tags: ['chofam:kind/action', 'chofam:effect/reversible', SCOPE_PARTY],
 }
 
 const SCHEME = {
