@@ -1,4 +1,4 @@
-# 업무지시서 — terra v1.7
+# 업무지시서 — terra v1.8
 
 > **T-M1은 society M1과 동시에 착수한다.** 늦으면 M1~M3 구간의 전이가 영구히 관측되지 않는다 — 이벤트는 재생성되지 않는다.
 > **기준일:** 2026-08-12
@@ -15,7 +15,8 @@
 | v1.4 | **[5차 답변](work-order-answer-5.md) 반영** — 테스트 발신 `+test` 분리(저장·계산 제외), 거부 응답 `violations`와 심각도 순 대표 코드, 리허설·증적 조회 신설. **회신 대기 0** |
 | v1.5 | **[IR-2 반영](work-order-inquiry-6.md)** — `whitelist/1.2` 게시(`consultedAt`·자문 시간축·`W+72h`), **`subject: forbidden` 확정**, `dataschema` 전환기 복수 허용. **6차 질의 4건 신규** |
 | v1.6 | **[6차 답변](work-order-answer-6.md) 반영** — `dataschema`는 `society.event/1.0` 유지(두 축 분리 확정), **화이트리스트 절 생성기 신설**(R6-4). **회신 대기 0** |
-| **v1.7** | **[IR-3 반영](work-order-inquiry-7.md)** — `whitelist/1.3`(`membership.reason`에 `enrolled`), **등록은 참여로 세지 않는다는 판정**. `dataschema`는 오르지 않는다 |
+| v1.7 | **[IR-3 반영](work-order-inquiry-7.md)** — `whitelist/1.3`(`membership.reason`에 `enrolled`), **등록은 참여로 세지 않는다는 판정**. `dataschema`는 오르지 않는다 |
+| **v1.8** | **카드 규격 v1.6 반영** — skill에 `chofam:scope/party`(`R10`)를 달고 시험으로 고정. `V9`(호가)는 조건부라 넣지 않는다 |
 
 ---
 
@@ -488,3 +489,21 @@ terra 쪽에서 다른 낱말이 낫다고 보면 **그렇게 정하고 society�
 **`V9`(고용료 단가)는 넣지 않는다.** 규격 v1.5부터 조건부이고, **`AP-4`(크레딧 판매 단가)가 정해지기 전에는 실을 값이 없다.** 호가가 없어도 등재되고 고용도 된다 — 카드 규격 v1.6 §4.2.
 
 이것이 **`INFRA-11`(카드 게시·ANS 등재·왕복)을 막는다**([배포 가이드](https://github.com/hs9147/chofam/blob/main/docs/deployment-guide.md)).
+
+#### 처리 — 2026-08-12
+
+| | |
+|---|---|
+| 카드 | `INGEST_SKILL.tags`에 **`chofam:scope/party`** 추가. 태그를 상수(`SCOPE_PARTY`)로 두고 근거를 그 자리에 적었다 |
+| 시험 | **실제로 내주는 카드**를 읽어 **모든 skill**이 `chofam:kind/*` 하나와 `chofam:scope/party`를 함께 다는지 본다(`V8 — …(R10)`). skill을 새로 더하면서 태그를 빠뜨리면 **등재 심사가 아니라 여기서 걸린다** |
+| `V9` | **넣지 않았다** — 규격 v1.6대로 조건부이고 `ⓐ`(크레딧↔실화폐 환산)가 서기 전에는 실을 값이 없다. 호가 없이도 등재·고용된다 |
+
+**게시되는 카드의 skill 태그:**
+
+```json
+["chofam:kind/action", "chofam:effect/reversible", "chofam:scope/party"]
+```
+
+**`IR-2 §5`의 *"규칙의 예외가 아니라 미적용"*과 어긋나지 않는다** — 미적용은 **대상이 아직 없다**는 뜻이지 대상이 개인이라는 뜻이 아니다. 대상이 생기면 그것은 파티이므로 선언이 맞다.
+
+> **완료 판정은 이 환경에서 낼 수 없다.** 기준이 *"자가 점검 `V8`이 아니라 `checkCard`가 `ok: true`"*인데 **`cho-fam.web.app`이 프록시에서 차단된다**(CONNECT 403) — `verify-agent-card.sh`도 내려받지 못한다. **카드는 규격 §8.1의 형태를 그대로 만족하고 시험으로 고정했으나, 발급 검사기 통과는 카드가 게시된 뒤 확인해야 한다.**
