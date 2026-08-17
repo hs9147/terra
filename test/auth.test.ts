@@ -63,7 +63,7 @@ describe('Agent Card — 자가 점검 V1~V6', () => {
 
   it('V5 — 확장이 ANS 이름을 담는다', () => {
     const ext = card.capabilities.extensions[0]!
-    expect(ext.uri).toBe('https://cho-fam.web.app/ans/v1')
+    expect(ext.uri).toBe('https://cho-fam.com/ans/v1')
     expect(ext.params.name).toBe('terra.observer.v1')
   })
 
