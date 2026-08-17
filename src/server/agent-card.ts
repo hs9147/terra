@@ -102,7 +102,7 @@ export function agentCard(origin: string, skills: CardSkill[] = [INGEST_SKILL]) 
       // 호출자는 이유를 모른다. chofam에 tombstone을 요청한다.
       extensions: [
         {
-          uri: 'https://cho-fam.web.app/ans/v1',
+          uri: 'https://cho-fam.com/ans/v1',
           required: false,
           params: { name: 'terra.observer.v1' },
         },

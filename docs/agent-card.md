@@ -1,6 +1,6 @@
 # Agent Card 규격 적용 — terra
 
-> 규격은 **chofam이 Phase 0에 낸다.** **규격은 git이 아니라 chofam이 서빙한다** — [ANS 규격](https://cho-fam.web.app/ans/spec) · [Agent Card 규격](https://cho-fam.web.app/ans/card-spec) · [규범적 어휘](https://cho-fam.web.app/ans/v1). 각 페이지에서 Markdown으로 내려받는다 (`/ans/ans-spec.md` · `/ans/agent-card-spec.md`). 이 문서는 **terra에 적용되는 부분만** 적는다.
+> 규격은 **chofam이 Phase 0에 낸다.** **규격은 git이 아니라 chofam이 서빙한다** — [ANS 규격](https://cho-fam.com/ans/spec) · [Agent Card 규격](https://cho-fam.com/ans/card-spec) · [규범적 어휘](https://cho-fam.com/ans/v1). 각 페이지에서 Markdown으로 내려받는다 (`/ans/ans-spec.md` · `/ans/agent-card-spec.md`). 이 문서는 **terra에 적용되는 부분만** 적는다.
 > **기준일:** 2026-08-05
 > **대상 작업:** [업무지시서](work-order.md) **T-2**(이벤트 수신 skill) · **T-7**(리포트 조회 skill 추가)
 
@@ -80,7 +80,7 @@
 ```json
 "capabilities": {
   "extensions": [
-    { "uri": "https://cho-fam.web.app/ans/v1", "required": false,
+    { "uri": "https://cho-fam.com/ans/v1", "required": false,
       "params": { "name": "terra.observer.v1" } }
   ]
 }
@@ -116,7 +116,7 @@ T-2 시점에는 `report-read` skill과 `serviceBearer`를 빼고 시작한다.
   "provider": { "organization": "CHOFAM", "url": "https://cho-fam.com" },
   "capabilities": {
     "extensions": [
-      { "uri": "https://cho-fam.web.app/ans/v1", "required": false,
+      { "uri": "https://cho-fam.com/ans/v1", "required": false,
         "params": { "name": "terra.observer.v1" } }
     ]
   },
@@ -147,7 +147,7 @@ T-2 시점에는 `report-read` skill과 `serviceBearer`를 빼고 시작한다.
 ## 4. 자가 점검
 
 ```bash
-curl -sO https://cho-fam.web.app/ans/verify-agent-card.sh
+curl -sO https://cho-fam.com/ans/verify-agent-card.sh
 chmod +x verify-agent-card.sh
 ./verify-agent-card.sh https://terra.internal terra.observer.v1
 ```
@@ -184,7 +184,7 @@ chmod +x verify-agent-card.sh
 
 지시서 §5가 이미 적은 그대로다 — **endpoint를 확정해 회신하면 society가 고정 목록에 넣고 chofam이 등재한다.** T-1에서 배포가 서면 값이 정해진다.
 
-**`apply`를 부르지 않는다.** [공개 등록 절차](https://cho-fam.web.app/ans/)는 외부 등록자를 위한 것이다.
+**`apply`를 부르지 않는다.** [공개 등록 절차](https://cho-fam.com/ans/)는 외부 등록자를 위한 것이다.
 
 ---
 
@@ -223,7 +223,7 @@ chmod +x verify-agent-card.sh
 
 ## 8. 규격 v1.6 — 태그 한 줄. 단가는 카드에 싣지 않는다
 
-> **[Agent Card 규격](https://cho-fam.web.app/ans/card-spec)이 요구 하나를 세웠다** — **대상 선언**(`R10`). 없으면 등재 심사에서 떨어지고, chofam 발급 검사기가 기계로 확인한다.
+> **[Agent Card 규격](https://cho-fam.com/ans/card-spec)이 요구 하나를 세웠다** — **대상 선언**(`R10`). 없으면 등재 심사에서 떨어지고, chofam 발급 검사기가 기계로 확인한다.
 > **구조는 바뀌지 않는다.** 표준이 이미 가진 자리에 태그 한 줄을 얹는다.
 >
 > **고용료 호가는 지금 싣지 않는다.** v1.4가 `R11`로 **요구**했고 그것이 틀렸다 — v1.5가 검사를 조건부로 내렸고, **v1.6이 주관자 회신 *"단가는 비용에서 시작하고 가격 협상을 거쳐 계약으로 확정된다"*를 반영해 정리했다. **아래 §8.2가 경위다.**
@@ -277,7 +277,7 @@ chmod +x verify-agent-card.sh
 ### 8.3 확인
 
 ```bash
-curl -sO https://cho-fam.web.app/ans/verify-agent-card.sh
+curl -sO https://cho-fam.com/ans/verify-agent-card.sh
 chmod +x verify-agent-card.sh
 ./verify-agent-card.sh https://<오리진> terra.observer.v1
 ```
