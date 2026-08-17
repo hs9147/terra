@@ -89,8 +89,11 @@ erDiagram
     INDICATOR ||--o{ INDICATOR_VERSION : versions
     INDICATOR_VERSION ||--o{ COMPUTATION : computed_by
     OBSERVATION }o--o{ COMPUTATION : inputs
-    COMPUTATION ||--o{ FINDING : grounds
     COMPUTATION_RUN ||--o{ COMPUTATION : contains
+    COMPUTATION_RUN ||--o{ FINDING : reports
+    COMPUTATION_RUN ||--o{ FINDING_OMISSION : omits
+    COMPUTATION ||--o{ FINDING : grounds
+    COMPUTATION_RUN ||--o| COMPUTATION_RUN : corrects
     FINDING ||--o{ DELIVERY : published_as
 
     SOURCE {
@@ -98,26 +101,62 @@ erDiagram
         string publisher "발행 저장소 또는 기관"
         string event_id "이벤트 ID 또는 집계 제출 ID"
         string content_hash "페이로드·원문 해시"
+        date occurred_at "봉투 time"
         date received_at
+        string dataschema "발신 계약 버전"
+        bool is_test "테스트·심사 발신 (R5-1) — 저장되되 계산 입력에서 빠진다"
     }
     OBSERVATION {
         string metric
         string value
         string period
+        date occurred_at
+        string party_pid "nullable"
+        string participant_pid "nullable"
         string source_id "FK, NOT NULL (I-2)"
+    }
+    REJECTION {
+        string envelope_id "저장 전 거부이므로 SOURCE가 없다"
+        string code "사유 코드"
+        string fields "위반 필드명만 — 값은 남기지 않는다"
+        string dataschema
+        bool is_test
+        date received_at
     }
     INDICATOR_VERSION {
         string definition "정의식·해석 규칙"
         string min_aggregation "최소 집계 단위 (I-6)"
         string caveats "해석상 주의점"
+        string required_events
+        string upstream_rule "terra 밖의 판정 규칙 (R-8)"
+        string bound_dataschema "그 규칙이 실린 계약 버전"
+        string definition_hash "정의·주의점이 바뀌면 새 버전이 선다 (I-4)"
     }
     COMPUTATION_RUN {
+        date period_start
+        date period_end
+        date watermark "입력 마감 W (D-7)"
         string run_hash "재현성 (I-3)"
-        string input_snapshot "입력 고정"
+        string input_snapshot "입력 고정 — 건수·집합 해시·거부"
+        string previous_run_id "정정 이력. 이전 실행은 재계산하지 않는다 (D-7)"
+        int late_arrival_count "마감 뒤 도착분"
+    }
+    COMPUTATION {
+        string indicator_key
+        int indicator_version "계산이 참조한 정의 (I-4)"
+        string value
+        int input_count "최소 집계 단위 판정용"
     }
     FINDING {
         string confidence "확정|추정|전망 (I-5)"
         string narrative
+        string caveats "1건 이상 (I-5)"
+        string computation_ids "서술의 수치가 가리키는 계산 (I-1)"
+        string suppressed_buckets "소집계로 빼낸 구간 (P-1)"
+    }
+    FINDING_OMISSION {
+        string indicator_key
+        string reason "보고하지 않은 이유 — 0으로 채우지 않는다"
     }
     DELIVERY {
         string kind "periodic_report | threshold_alert"
@@ -125,6 +164,10 @@ erDiagram
         string channel_ref "게시 대상 채널 참조"
     }
 ```
+
+> **이 스케치는 `migrations/`와 맞춰 둔 것이다.** v1.0의 그림에는 **정정 이력을 남길 자리가 없었고**(업무지시서 T-5가 *"별건으로 개정한다"*로 남겨 둔 것), `REJECTION`·`FINDING_OMISSION`·`is_test`·`definition_hash`처럼 **불변식을 실제로 지탱하는 열이 빠져 있었다.** 다른 저장소가 읽는 그림이 스키마와 다르면 그림이 아니라 오해의 근거가 된다.
+>
+> **`DELIVERY`만 아직 테이블이 없다** — T-7의 몫이다.
 
 - `OBSERVATION.source_id NOT NULL`이 I-2의 스키마 강제다.
 - `FINDING.narrative`에 등장하는 수치는 `COMPUTATION` 참조로만 삽입한다(I-1).
