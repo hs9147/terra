@@ -234,37 +234,6 @@ describe('지표 계산', () => {
     expect(dropout.value).toMatchObject({ withdrew: 1, joined: 1 })
   })
 
-  it('충원 시간 — expired로 끝난 건은 빠진다', () => {
-    const rows = [
-      obs({
-        metric: 'society.recruitment',
-        occurredAt: '2026-07-01T00:00:00Z',
-        value: { phase: 'posted', roleKey: 'art' },
-        partyPid: PID.party,
-      }),
-      obs({
-        metric: 'society.recruitment',
-        occurredAt: '2026-07-03T00:00:00Z',
-        value: { phase: 'filled', roleKey: 'art' },
-        partyPid: PID.party,
-      }),
-      obs({
-        metric: 'society.recruitment',
-        occurredAt: '2026-07-01T00:00:00Z',
-        value: { phase: 'posted', roleKey: 'code' },
-        partyPid: PID.party,
-      }),
-      obs({
-        metric: 'society.recruitment',
-        occurredAt: '2026-07-09T00:00:00Z',
-        value: { phase: 'expired', roleKey: 'code' },
-        partyPid: PID.party,
-      }),
-    ]
-    const r = compute('role.fill_time', input(rows), PERIOD)!
-    expect(r.value).toMatchObject({ count: 1, medianSeconds: 2 * 86400 })
-  })
-
   it('검수 반려 — Delivered→Executing이 반려, Delivered→Evaluating이 통과다', () => {
     const rows = [
       obs({ metric: 'society.party.transition', value: { from: 'Delivered', to: 'Executing' } }),

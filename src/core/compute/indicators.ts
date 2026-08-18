@@ -33,10 +33,16 @@ export type Period = { start: string; end: string }
 /** 계산 하나의 결과. `inputCount`는 최소 집계 단위 판정에 쓰인다(T-6). */
 export type Computed = { value: Record<string, unknown>; inputCount: number }
 
+/**
+ * 계산이 읽는 지표의 이름.
+ *
+ * **`society.recruitment`이 여기 없다.** 계약에는 그대로 있고(`whitelist.ts`)
+ * 봉투가 오면 저장도 된다 — **읽는 계산이 없을 뿐이다**(`role.fill_time`을
+ * 접었다). **계약과 계산은 같은 목록이 아니다.**
+ */
 const T = {
   transition: 'society.party.transition',
   membership: 'society.party.membership',
-  recruitment: 'society.recruitment',
   evaluation: 'society.evaluation.completed',
   consult: 'society.agent.consult',
 } as const
@@ -169,29 +175,6 @@ const CALCS: Record<string, Calc> = {
     return {
       value: { rate: ratio(completed, terminal.length), completed, terminal: terminal.length },
       inputCount: terminal.length,
-    }
-  },
-
-  'role.fill_time': (input, period) => {
-    const rs = input.observations.filter((o) => o.metric === T.recruitment)
-    const posted = new Map<string, string>()
-    for (const o of rs) {
-      if (o.value['phase'] !== 'posted') continue
-      const key = `${o.partyPid}\u0000${str(o.value['roleKey'])}`
-      const prev = posted.get(key)
-      if (prev === undefined || o.occurredAt < prev) posted.set(key, o.occurredAt)
-    }
-    // expired로 끝난 건은 제외된다 — filled만 짝을 이룬다.
-    const seconds: number[] = []
-    for (const o of rs) {
-      if (o.value['phase'] !== 'filled' || !inPeriod(o, period)) continue
-      const at = posted.get(`${o.partyPid}\u0000${str(o.value['roleKey'])}`)
-      if (at === undefined) continue
-      seconds.push((Date.parse(o.occurredAt) - Date.parse(at)) / 1000)
-    }
-    return {
-      value: { count: seconds.length, medianSeconds: median(seconds) },
-      inputCount: seconds.length,
     }
   },
 
