@@ -72,8 +72,6 @@ export const TEMPLATES: Record<string, string> = {
     '{{period}} 합류 {{party.dropout_rate/joined}}건에 대해 자발적 이탈이 {{party.dropout_rate/withdrew}}건이다 — {{party.dropout_rate/rate}}. 기간 만료로 끝난 건은 이탈로 세지 않았다.',
   'party.completion_rate':
     '{{period}} 종료된 파티 {{party.completion_rate/terminal}}건 가운데 완료가 {{party.completion_rate/completed}}건이다 — {{party.completion_rate/rate}}.',
-  'role.fill_time':
-    '{{period}} 충원된 역할은 {{role.fill_time/count}}건이고 충원까지 걸린 시간의 중앙값은 {{role.fill_time/medianSeconds}}이다.',
   'settlement.evidence_rate':
     '{{period}} 정산 단계 전이 {{settlement.evidence_rate/transitions}}건 가운데 증적이 첨부된 것은 {{settlement.evidence_rate/attached}}건이다 — {{settlement.evidence_rate/rate}}.',
   'review.rejection_rate':

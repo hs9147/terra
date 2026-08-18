@@ -98,16 +98,6 @@ export const CATALOG: IndicatorDef[] = [
     caveats: ['진행 중인 파티는 분모에 들어가지 않는다 — 기간 말에 몰린 파티는 다음 기간에 반영된다.'],
   },
   {
-    key: 'role.fill_time',
-    name: '역할 충원 시간',
-    capital: '창작·노동 자본',
-    definition:
-      '같은 (partyPid, roleKey)의 phase=posted 시각과 phase=filled 시각의 차. phase=expired로 끝난 건은 제외한다.',
-    requiredEvents: ['society.recruitment'],
-    minAggregation: DEFAULT_MIN_AGGREGATION,
-    caveats: ['expired 건을 빼므로, 충원에 실패한 역할이 많을수록 남은 값은 낙관적으로 치우친다.'],
-  },
-  {
     key: 'settlement.evidence_rate',
     name: '정산 증적 완결률',
     capital: '창작·노동 자본',
