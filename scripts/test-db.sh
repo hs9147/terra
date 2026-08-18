@@ -5,7 +5,7 @@
 # 도커 데몬이 없는 환경에서도 테스트가 돌아야 한다.
 set -euo pipefail
 
-PGBIN=${PGBIN:-/usr/lib/postgresql/16/bin}
+PGBIN=${PGBIN:-/usr/lib/postgresql/18/bin}
 PGROOT=${PGROOT:-$PWD/.pgtest}
 PGDATA=$PGROOT/data
 PGPORT=${PGPORT:-54329}
