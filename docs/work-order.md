@@ -720,3 +720,47 @@ mentor `self-managed-database.md`와 society의 dump/restore 절차를 참고한
 **판이 바뀌어도 절차가 그대로 통과한다.** 16 때와 판정 둘 다 같은 결과다.
 
 > **`G-2`는 `PG-1` 확정판에서 닫혔다.** 실행 기록은 [절차 문서](backup.md)에 두 판 모두 남아 있다 — 16 기록을 지우지 않은 이유는 *"정정 전 문서를 읽은 사람"*과 갈라지지 않기 위함이다(조율 절차 §5).
+
+---
+
+## `role.fill_time` 접기 — 착수 전 실측 메모 (2026-08-18)
+
+**[IR-7 §26.3](https://github.com/hs9147/chofam/blob/main/docs/work-orders.md)이 `role.fill_time`을 접기로 확정했다.** 근거는 society가 `society.recruitment`을 발신하지 않고, **막는 것이 구현 의지가 아니라 데이터**라는 것이다 — 지표가 `posted`와 `filled`의 차인데 society에 `posted` 시각이 남지 않는다.
+
+### 지시서의 완료 기준 한 줄을 정정한다
+
+> §26.3: *"지표 목록에서 사라지고 **`definitionHash`가 올라간다**(`I-4` — 지표 구성이 바뀌었다)"*
+
+**코드를 열어 확인했다. `definitionHash`는 올라가지 않는다 — 올라갈 수가 없다.**
+
+| | |
+|---|---|
+| `definitionHash(def)` | **지표 하나의 정의 해시**다(`registry.ts:30`). `definition`·`requiredEvents`·`minAggregation`·`caveats`·`upstreamRule`·`boundDataschema` |
+| `registerAll(CATALOG)` | **카탈로그를 하나씩 돈다**(`registry.ts:107`). 지표 집합에 대한 해시가 없다 |
+
+**따라서 `role.fill_time`을 빼도 다른 지표의 해시는 그대로다.** 카탈로그 전체를 세는 값이 애초에 없다.
+
+### 실제로 확인할 것 — `I-4`의 축은 **남기는 쪽**이다
+
+**`indicator_version`의 `role.fill_time` 행을 지우지 않는다.** 과거 실행이 그 정의를 가리키고 있고, 지우면 **가리키던 정의가 사라진다** — `I-4`(소급 재해석 금지)가 막는 그것이다. 접는다는 것은 **새로 등록하지 않는다**는 뜻이지 이력을 지운다는 뜻이 아니다.
+
+| # | 확인 |
+|---|---|
+| **①** | `CATALOG`·`indicators.ts`·`finding/build.ts` 셋에서 사라졌다 |
+| **②** | **`indicator_version`의 옛 행이 그대로 있다** |
+| **③** | `registerAll(CATALOG)`이 그 키에 대해 **아무것도 만들지 않는다**(없으니 돌지 않는다) |
+| **④** | **`npm run backup-drill`이 통과한다** — 재해시 검사가 남은 행들을 그대로 재현한다 |
+
+**④가 ②를 기계로 붙든다.** 드릴의 `rehashMismatches`는 카탈로그가 아니라 **저장된 행에서 해시 재료를 읽어 다시 해시**하므로, 카탈로그에서 사라진 지표의 행도 함께 본다.
+
+### 세 자리
+
+```
+src/core/compute/indicators.ts:175      계산
+src/core/indicators/catalog.ts:101      정의
+src/core/finding/build.ts:75~76         소견 문장
+```
+
+### 되살릴 때
+
+§24.2가 *"모집 수명주기가 **자기 이유로** 생기는 날 지표를 되살린다"*로 적었다. **그때는 새 버전이 아니라 새 등록이다** — 정의가 같으면 `register`가 `unchanged`로 옛 버전을 그대로 돌려준다(`registry.ts`). **이력이 끊기지 않는 것이 ②를 남기는 이유이기도 하다.**
