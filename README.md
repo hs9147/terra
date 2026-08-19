@@ -9,12 +9,12 @@ npm install
 npm run test:db          # 로컬 PG를 띄워 전체 검증 (스키마 강제까지)
 npm test                 # DB 없이 — 코어·계약·인증만
 
-docker compose up        # 배포 형태: 단일 프로세스 + PG 전용 인스턴스 1개
+docker compose up -d      # 배포 형태: 단일 프로세스 + PG 전용 인스턴스 1개
 ```
 
-기동은 `migrate → registry:sync → start` 순이다. 둘 다 여러 번 돌아도 안전하다 — 지표 정의가 같으면 새 버전이 생기지 않는다.
+**배포는 [배포 절차](docs/deployment.md)를 따른다** — 환경 변수마다 *비어 있으면 무엇이 깨지는가*와 기동 뒤 확인 3항이 거기 있다. 빈 볼륨에서 검증까지 그 문서만으로 간다.
 
-필요한 환경 변수는 `docker-compose.yml`에 있다. `TERRA_INGEST_TOKENS`는 쉼표로 여럿을 받는다 — 회전 90일에 7일 중첩 구간이 있다.
+기동은 `migrate → registry:sync → start` 순으로 컨테이너 안에서 자동으로 돈다. 둘 다 여러 번 돌아도 안전하다 — 지표 정의가 같으면 새 버전이 생기지 않는다.
 
 ## 구현 상태
 
@@ -48,6 +48,7 @@ npm run evidence         # 증적 조회만 (읽기 전용)
 
 | 문서 | 내용 |
 |---|---|
+| [**배포 절차**](docs/deployment.md) · [백업·복구](docs/backup.md) | **빈 볼륨에서 검증까지** · 복구가 해시를 재현하는지 보는 드릴 |
 | [**업무지시서**](docs/work-order.md) | **실행 단위 · 착수 조건 · 완료 기준 · 차단 관계.** §7에 회신 대기 항목과 그때까지 쓰는 가정 |
 | 질의–답변 ([1](docs/work-order-inquiry.md)·[2](docs/work-order-inquiry-2.md)·[3](docs/work-order-inquiry-3.md)·[4](docs/work-order-inquiry-4.md)·[5](docs/work-order-inquiry-5.md) / [답1](docs/work-order-answer.md)·[2](docs/work-order-answer-2.md)·[3](docs/work-order-answer-3.md)·[4](docs/work-order-answer-4.md)·[5](docs/work-order-answer-5.md)) | 계약이 선 경위. 수신 계약 전문(`whitelist/1.1`)은 답변서 §Q-1이 정본이다 |
 | [자유 질의](docs/open-questions.md) | **D-5** — a_guild·ethos·mentor·afo·chofam ANS에 청하는 집계 15건과 회신 기록 |
