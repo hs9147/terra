@@ -913,3 +913,28 @@ README.md §실행    docker compose up
 **terra의 자리는 파티 쪽이고, 그것이 처음부터 terra의 설계였다** — 인증이 `TERRA_INGEST_TOKENS` 공유 비밀 하나이고 `sub`를 읽는 자리가 없는 것이 그 증거다. **없는 것을 만들지 않는다.**
 
 ---
+
+### IR-10 추가 — 발급자 확정. **terra는 해당 없다** (2026-08-20)
+
+> **주관자 확정:** *"최적안 진행"* — `B5` = **Identity Platform** · `ADR-1` 축 가 = **안 A(society 동거)**
+> **정본:** [업무지시서 §47](https://github.com/hs9147/chofam/blob/main/docs/work-orders.md)
+
+**총괄이 검증자를 세면서 terra를 열었다. OIDC를 검증하는 자리가 없다.**
+
+```
+src/server/auth.ts   TERRA_INGEST_TOKENS — 공유 비밀 Bearer
+```
+
+**발급자가 바뀌어도 그대로다.** society·afo가 고쳐야 하는 자리가 terra에는 없다.
+
+> **이것이 [§44.5](https://github.com/hs9147/chofam/blob/main/docs/work-orders.md)에서 terra가 메뉴에서 빠진 것과 같은 사실의 다른 면이다** — **terra에는 사용자 신원이 애초에 없다.** 개인 메뉴가 설 수 없었던 이유이고, 발급자 교체가 닿지 않는 이유다.
+
+### 바뀌는 것이 없다
+
+| | |
+|---|---|
+| 파티 경로 | society Outbox → terra. **그대로다** |
+| 메뉴 | **없다**(§44.5) |
+| 발급자 | **닿지 않는다** |
+
+**terra에 요구되는 작업이 없다.** 진행 중인 것은 [`INFRA-14`](https://github.com/hs9147/chofam/blob/main/docs/deployment-guide.md) 하나이고 그것도 §3 검증까지 갔다 — **남은 것은 도커 기동 확인이다.**
