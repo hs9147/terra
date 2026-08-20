@@ -938,3 +938,40 @@ src/server/auth.ts   TERRA_INGEST_TOKENS — 공유 비밀 Bearer
 | 발급자 | **닿지 않는다** |
 
 **terra에 요구되는 작업이 없다.** 진행 중인 것은 [`INFRA-14`](https://github.com/hs9147/chofam/blob/main/docs/deployment-guide.md) 하나이고 그것도 §3 검증까지 갔다 — **남은 것은 도커 기동 확인이다.**
+
+### IR-10 갱신 — `INFRA-14` 합격 확인. 그리고 발급에서 한 번 떨어졌다 (2026-08-20)
+
+> **총괄이 열어서 확인했다.**
+
+| | |
+|---|---|
+| **`INFRA-14`** | ✅ **합격** — `deployment.md:191` *"문서 밖 명령: 0개"* |
+| **`INFRA-11`** | ✅ `terra.observer.v1` **`registered`** · `https://terra.cho-fam.com/a2a` · `signals: []` |
+
+**다섯 중 둘이 합격했고 terra가 그중 하나다.**
+
+### 발급에서 한 번 떨어진 것을 기록해 둔다 — **총괄의 결함이었다**
+
+**terra 카드가 §5 발급 검사에서 `card_violates_spec` / `E3`로 떨어졌다**([§49.3](https://github.com/hs9147/chofam/blob/main/docs/work-orders.md)).
+
+> **§5 발급 검사가 제 몫을 한 것이고, 동시에 총괄의 §1 수동 검증이 `E1~E5`를 안 본 것이 드러났다** — §41의 §1은 `R1`·`R5`·`R6`·`R10`만 봤다.
+
+**리허설 문서가 스스로 경고한 자리였다.**
+
+> [`infra-11-rehearsal.md` §5](https://github.com/hs9147/chofam/blob/main/docs/infra-11-rehearsal.md) — *"§1을 통과했는데 여기서 떨어졌다면 **두 검사기가 갈라진 것이다** — 그 자체가 결함이다."*
+
+**갈라진 것이 검사기가 아니라 총괄이 §1에서 본 항목이었다.** terra가 잘못한 것이 없다.
+
+### 남은 것 — 없다
+
+**terra에 요구되는 작업이 없다.**
+
+| | |
+|---|---|
+| 파티 경로 | society Outbox → terra. 그대로 |
+| 메뉴 | 없다([§44.5](https://github.com/hs9147/chofam/blob/main/docs/work-orders.md)) |
+| 발급자 | 닿지 않는다 — `TERRA_INGEST_TOKENS` |
+| `INFRA-14` | **합격** |
+| `INFRA-11` | **등재됨** |
+
+> **다만 society가 `IR-11`로 ANS 이름을 등재된 것으로 옮긴다.** terra는 그 표에 없지만(자문 상대가 아니다), **`whitelist.ts`의 `source: 'society'`와 `DEFAULT_DATASCHEMAS`는 이름과 무관하므로 바뀌는 것이 없다.** 확인만 해 두면 된다.
