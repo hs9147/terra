@@ -51,12 +51,28 @@
 
 ---
 
-## 3. 이 저장소가 앞서 있다
+## 3. ~~이 저장소가 앞서 있다~~ — **낡았다 (2026-08-24 정정)**
 
-T-M1(T-1·T-2·T-3)에 더해 **T-4 Indicator Registry까지 구현돼 있고**, Agent Card를 **코드로 서빙하는 유일한 저장소**다.
+T-M1(T-1·T-2·T-3)에 더해 **T-4 Indicator Registry까지 구현돼 있고**, Agent Card를 코드로 서빙한다.
 
 ```
 src/server/index.ts:26   GET /.well-known/agent-card.json
 ```
 
-**afo·mentor·ethos는 아직 문서만 있다.** society S-7a가 상대 카드를 기다리는 구조이므로, **이 저장소는 이미 자기 몫을 끝냈다.**
+> ~~**afo·mentor·ethos는 아직 문서만 있다.**~~ ~~Agent Card를 **코드로 서빙하는 유일한 저장소**다.~~
+>
+> **둘 다 더 이상 사실이 아니다 (2026-08-24, 총괄 §54).** 넷 다 카드를 코드로 서빙하고,
+> `INFRA-11`에서 **넷 다 `registered`로 등재됐다** — `mentor.knowledge.v1` · `ethos.decision.v1` ·
+> `afo.finance.v1` · `terra.observer.v1`, 넷 다 `signals: []`.
+>
+> | 저장소 | 카드 코드 |
+> |---|---|
+> | mentor | `services/backend/src/http/routes/agent-card.ts` |
+> | ethos | `apps/core-api/src/a2a/agent-card.controller.ts` |
+> | afo | `src/serve/card.ts` |
+>
+> **이 줄이 mentor 쪽 낡은 줄과 짝이었다.** mentor 문서는 *"mentor에는 카드를 서빙하는 코드가 없다"*고
+> 적고 있었다 — **둘 다 상대를 기다린다고 적혀 있었고, 실제로는 둘 다 서 있었다. 서로가 서로의 근거였다.**
+
+**남은 것은 `T-7`·`T-8`이다**([총괄 미구현 목록](https://github.com/hs9147/chofam/blob/main/docs/unimplemented-inventory.md)).
+`T-7`은 코드가 없고(`DELIVERY` 테이블 없음), `T-8`은 `D-4`·`D-5` 결정 대기다.

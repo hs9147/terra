@@ -87,3 +87,23 @@ IR-1 완료 기준 ②가 terra에서 끝난다: **society Outbox → terra Inge
 | **`T①`** | `whitelist/1.2` 게시 시점. **`catalog.ts`↔`whitelist.ts` 불일치도 함께 본다** |
 | **`T②`** | `subject` — 비우는가, `'optional'`을 만드는가 |
 | 확인 | `society.recruitment` 미발신을 알고 있는가 |
+
+---
+
+## 닫힘 — **`T①`·`T②`는 코드에서 이미 해결됐다** (2026-08-24, 총괄 §54)
+
+**이 요청이 열린 채로 남아 있었고, 답은 두 저장소의 코드에 이미 들어 있었다.**
+총괄이 미구현 항목을 세려고 코드를 열다 발견했다. **회신을 기다리며 정지한 자리는 없었지만,
+읽는 쪽에게는 갈린 계약이 아직 갈려 있는 것으로 보였다.**
+
+| # | 그때 | 지금 — 코드 |
+|---|---|---|
+| **`T①`** | `WHITELIST_VERSION = 'whitelist/1.1'`, `consultedAt` 칸 없음 | ✅ **`whitelist.ts:11` = `'whitelist/1.3'`**, `agent.consult`에 `consultedAt: { kind: 'timestamp' }`(`:234`). **1.2를 건너 1.3까지 갔다** |
+| **`T②`** | society는 C1에서 `subject`를 싣고 terra는 `forbidden` | ✅ **양쪽 다 `forbidden`이다.** terra `whitelist.ts:228` · society `outbox.ts`가 그 표를 **terra `EVENT_SPECS`의 복제본**으로 명시하고 `forbidden`이면 던진다(`:87`). **총괄 권고대로 society가 비우는 쪽으로 왔다** |
+| 확인 | `society.recruitment` 미발신 | ◐ **여전히 발신하지 않는다.** society `outbox.ts:16` 화이트리스트에 있고 **발신처가 0건**이며, `bin/rehearsal.ts:282`가 그 사실을 적고 있다. **위반이 아니라 미구현이고**, society `S-9`(C4 모집)에 딸려 있다 |
+
+> **`catalog.ts`↔`whitelist.ts` 불일치도 함께 닫혔다** — `catalog.ts`가 이제 `whitelist/1.3`을 인용한다.
+>
+> **`"'선택'은 없다"`는 규칙이 살아남았다.** 그것이 `T②`가 갈렸던 이유이자 합쳐진 이유다 —
+> 거부 사유를 하나로 유지하는 값어치가 *"있는 사실을 버릴 이유가 없다"*보다 컸고,
+> **`data.partyPid`가 이미 나가므로 관측이 잃은 것은 없다.**
