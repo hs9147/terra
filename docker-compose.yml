@@ -2,6 +2,9 @@
 services:
   db:
     image: postgres:18-alpine
+    # 정책이 없으면 도커·호스트가 재시작할 때 이것만 죽은 채 남는다 —
+    # 2026-08-25에 실제로 그랬다. 같은 호스트의 mentor·ethos·afo는 돌아왔다.
+    restart: unless-stopped
     environment:
       POSTGRES_DB: terra
       POSTGRES_USER: terra
@@ -22,6 +25,7 @@ services:
 
   app:
     build: .
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -39,11 +43,33 @@ services:
       TERRA_INGEST_TOKENS: ${TERRA_INGEST_TOKENS:?TERRA_INGEST_TOKENS 필요}
       TERRA_KNOWN_DATASCHEMAS: ${TERRA_KNOWN_DATASCHEMAS:-society.event/1.0}
     mem_limit: 512m
+    # **기본이 루프백이다.** 종전에는 0.0.0.0에 묶여 **같은 LAN의 누구나 리버스
+    # 프록시와 TLS를 건너뛰고 직접 닿았다.** 바깥에서 안 보이는 것은 공유기가
+    # 막아 주는 것이지 이 구성이 막는 것이 아니었다.
+    #
+    # 프록시 뒤에 서는 배포는 이 게시가 아예 필요 없다 — 같은 도커 네트워크에서
+    # 서비스 이름으로 닿는다. 호스트 밖으로 직접 열어야 하는 배포만 TERRA_BIND를
+    # 0.0.0.0으로 준다.
     ports:
-      - '8080:8080'
+      - '${TERRA_BIND:-127.0.0.1}:8080:8080'
     # tsx는 devDependency라 이미지에서 제거된다. 빌드 산출물로 실행한다.
     # 지표 등록은 기동마다 돌아도 안전하다 — 정의가 같으면 새 버전이 생기지 않는다.
-    command: sh -c "node dist/infra/migrate.js && node dist/infra/registry.js && npm start"
+    # **`init`과 `exec`은 한 쌍이다 — 하나만 하면 더 나빠진다.**
+    #
+    # 종전에는 `npm start`로 끝나서 npm이 SIGTERM을 오류로 옮겼다 — 정상 종료마다
+    # exit 1과 `npm error signal SIGTERM`이 남고, 고장과 구별되지 않았다.
+    #
+    # 그렇다고 `exec node`만 두면 **node가 PID 1이 된다.** PID 1은 신호 기본
+    # 처리가 없고 이 서버는 SIGTERM 처리기를 두지 않으므로 **10초를 기다렸다가
+    # SIGKILL로 죽는다**(exit 137). 실측으로 확인했다.
+    #
+    # `init: true`가 docker-init을 PID 1에 두고 신호를 넘겨준다. node는 자식이라
+    # 기본 처리로 즉시 끝난다(exit 143 = 128+15, SIGTERM 종료의 관례값).
+    #
+    # **연결을 비우고 끝내려면 서버가 SIGTERM을 직접 받아야 한다** — mentor가
+    # `SHUTDOWN_TIMEOUT_MS`로 하는 것이 그것이다. 여기는 아직 없다.
+    init: true
+    command: sh -c "node dist/infra/migrate.js && node dist/infra/registry.js && exec node dist/server/index.js"
 
 volumes:
   terra-db:
