@@ -42,7 +42,7 @@
 - `roleKey`·`from`·`to`·`phase`·`action`·`reason`은 **열거값**이다. 자유 텍스트 필드는 **하나도 없다.**
 - `agentId`는 ANS 이름 형식(`^[a-z0-9]+(\.[a-z0-9]+)*$`)이다.
 
-**고정 사본:** society 저장소의 [확정 결정서 §3](https://github.com/hs9147/society-v26/blob/main/docs/society-confirmation.md)이 정본이고, 위 표가 그 확장이다. **terra는 이 표를 자기 저장소에 복사해 두고 화이트리스트로 삼는다** — 원격 문서를 런타임에 참조하지 않는다.
+**고정 사본:** society 저장소의 [확정 결정서 §3](https://github.com/hs9147/society/blob/main/docs/society-confirmation.md)이 정본이고, 위 표가 그 확장이다. **terra는 이 표를 자기 저장소에 복사해 두고 화이트리스트로 삼는다** — 원격 문서를 런타임에 참조하지 않는다.
 
 **개정 통지:** `society.event/1.1`이 나오면 **society가 terra에 사전 통지하고, terra가 화이트리스트를 갱신한 뒤 society가 발신을 전환한다.** 순서를 뒤집으면 정상 이벤트가 거부된다. `dataschema` 값이 버전 게이트 역할을 하므로, terra는 **모르는 `dataschema`를 거부**한다(무시하지 않는다).
 

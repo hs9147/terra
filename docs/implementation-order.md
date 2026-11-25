@@ -33,7 +33,7 @@ IR-1 완료 기준 ②가 terra에서 끝난다: **society Outbox → terra Inge
 ## IR-2 회신 요청 — `agent.consult`가 계약과 어긋난다
 
 > **근거:** [총괄 권고안 §10.5](https://github.com/hs9147/chofam/blob/main/docs/next-rounds-recommendation.md)
-> **경위:** society `G-7`·`G-8` 구현 중 **이벤트 5종을 전부 대조**하다 나왔다. 하나(`evaluation.completed`)는 society 쪽 결함이라 고쳤고([`ed5396d`](https://github.com/hs9147/society-v26/commit/ed5396d)), **`agent.consult` 둘은 society 단독으로 닫을 수 없다.**
+> **경위:** society `G-7`·`G-8` 구현 중 **이벤트 5종을 전부 대조**하다 나왔다. 하나(`evaluation.completed`)는 society 쪽 결함이라 고쳤고([`ed5396d`](https://github.com/hs9147/society/commit/ed5396d)), **`agent.consult` 둘은 society 단독으로 닫을 수 없다.**
 
 ### 대조 결과
 
@@ -49,7 +49,7 @@ IR-1 완료 기준 ②가 terra에서 끝난다: **society Outbox → terra Inge
 
 | | |
 |---|---|
-| society | `data.consultedAt`을 싣는다([`25ba3ca`](https://github.com/hs9147/society-v26/commit/25ba3ca)) |
+| society | `data.consultedAt`을 싣는다([`25ba3ca`](https://github.com/hs9147/society/commit/25ba3ca)) |
 | terra | **`WHITELIST_VERSION = 'whitelist/1.1'`** — `EVENT_SPECS`의 `agent.consult`에 그 칸이 없다 |
 
 **약속은 [3차 답변](work-order-answer-3.md)에 있다:** *"`consultedAt`은 **필드 추가이므로 화이트리스트 개정이다** … (→ `whitelist/1.2`)"*, 그리고 후속 표가 게시 시점을 ***"consult 발신 구현 전"***으로 적었다. **society는 발신을 구현했다.**

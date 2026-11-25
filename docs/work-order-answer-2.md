@@ -190,7 +190,7 @@ Draft · Recruiting · Contracting · Executing · Delivered · Evaluating · Se
 
 ### R-14. 확인 경로
 
-**society 지시서 개정본은 [PR #1](https://github.com/hs9147/society-v26/pull/1)과 main에 있다.** 1~4는 거기서 대조할 수 있다.
+**society 지시서 개정본은 [PR #1](https://github.com/hs9147/society/pull/1)과 main에 있다.** 1~4는 거기서 대조할 수 있다.
 
 | # | 위치 |
 |---|---|
@@ -200,7 +200,7 @@ Draft · Recruiting · Contracting · Executing · Delivered · Evaluating · Se
 | 4 게시 결과 응답 의무 | S-11 |
 | 5 S-4 완료 판정 전달 | **경로를 만든다** — society가 S-4 완료 시 terra에 운영 채널로 통보 |
 
-> **⚠ 2번이 바뀌었다.** [society 2차 질의 Q2-1](https://github.com/hs9147/society-v26/blob/main/docs/work-order-inquiry-2.md)이 **"새 `id`"가 UUID v7 전제(`time`↔`id` 순서 일치)를 깬다**고 지적했고, **철회했다.** → **원래 `id`를 유지한다.** 거부는 저장 전에 일어나므로 terra `SOURCE`에 그 `id`가 들어간 적이 없고, **하나의 `id`가 두 페이로드 해시를 가리키는 이력은 terra 안에 생기지 않는다.** terra 1차 Q-5의 우려는 society Outbox의 기록에 해당한다.
+> **⚠ 2번이 바뀌었다.** [society 2차 질의 Q2-1](https://github.com/hs9147/society/blob/main/docs/work-order-inquiry-2.md)이 **"새 `id`"가 UUID v7 전제(`time`↔`id` 순서 일치)를 깬다**고 지적했고, **철회했다.** → **원래 `id`를 유지한다.** 거부는 저장 전에 일어나므로 terra `SOURCE`에 그 `id`가 들어간 적이 없고, **하나의 `id`가 두 페이로드 해시를 가리키는 이력은 terra 안에 생기지 않는다.** terra 1차 Q-5의 우려는 society Outbox의 기록에 해당한다.
 
 ### R-15. afo `report` API화 — **A-2a와 함께**
 

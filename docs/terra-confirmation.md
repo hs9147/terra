@@ -2,7 +2,7 @@
 
 > **v1.2 정정:** chofam에 [ANS·A2A 인프라 설계](../../chofam/docs/ans-a2a-design.md)가 이미 확정돼 있었다. terra에 미치는 영향은 **ANS 이름 `terra.observer.v1` 부여**와 **1차에는 ANS에 런타임 의존하지 않는다**(고정 목록) 둘뿐이다 — §7의 수신 계약과 skill 범위는 그대로다.
 > **v1.1 개정:** **society와의 소통은 A2A(Agent2Agent)로 한다**는 결정을 반영한다 — §7. **수신 계약 `society.event/1.0`은 바뀌지 않고, 전달 방식만 바뀐다**(폴링 → A2A 수신). terra에게는 오히려 경계가 깨끗해지는 변경이다.
-> **이 문서의 성격:** terra의 미결 결정 대장(아키텍처 §6)을 처리하고 개발 기획서와 아키텍처를 **v1.0으로 승격**한다. terra는 society 이벤트의 소비자이므로, 확정은 [society 확정 결정서](../../society-v26/docs/society-confirmation.md)에 종속된다.
+> **이 문서의 성격:** terra의 미결 결정 대장(아키텍처 §6)을 처리하고 개발 기획서와 아키텍처를 **v1.0으로 승격**한다. terra는 society 이벤트의 소비자이므로, 확정은 [society 확정 결정서](../../society/docs/society-confirmation.md)에 종속된다.
 > **기준일:** 2026-08-05, Asia/Seoul
 
 ---
@@ -41,7 +41,7 @@ society M1은 파티 채널을 가동시키고 그 시점부터 전이 이벤트
 
 ## 2. 수신 계약 — `society.event/1.0`
 
-전문은 [society 확정 결정서 §3](../../society-v26/docs/society-confirmation.md). terra 관점에서 확인할 점만 적는다.
+전문은 [society 확정 결정서 §3](../../society/docs/society-confirmation.md). terra 관점에서 확인할 점만 적는다.
 
 | 항목 | 내용 | terra 불변 조건과의 정합 |
 |---|---|---|
@@ -118,7 +118,7 @@ society가 **순환하지 않기로** 결정했다. terra 아키텍처 I-6은 �
 
 ## 7. A2A 채택 (v1.1)
 
-**결정: society와의 소통은 A2A(Agent2Agent)로 한다.** 근거와 전체 판단은 [society 확정 결정서 §9](../../society-v26/docs/society-confirmation.md). terra 관점에서 달라지는 것만 적는다.
+**결정: society와의 소통은 A2A(Agent2Agent)로 한다.** 근거와 전체 판단은 [society 확정 결정서 §9](../../society/docs/society-confirmation.md). terra 관점에서 달라지는 것만 적는다.
 
 A2A 현황: **v1.0.1**(2026-05), 2025-06 Linux Foundation 이관, 전송 바인딩 3종(JSON-RPC 2.0 · gRPC · HTTP+JSON/REST). Agent Card는 `/.well-known/agent-card.json`.
 

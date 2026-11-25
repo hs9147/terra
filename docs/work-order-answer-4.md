@@ -27,7 +27,7 @@ const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'   // RFC 4648 base32
 
 **에이전트는 `party.membership`으로 발신되지 않는다.** 근거 둘:
 
-1. **고용·과금은 비추진이 정본이다.** [society 3차 답변 Q3-1](https://github.com/hs9147/society-v26/blob/main/docs/work-order-answer-3.md)이 정본 판정을 내렸다 — 채널 에이전트 §5·§6은 확정이 아니라 조건부 구상이다. **에이전트의 파티 참여를 만들 사건 자체가 현재 계약에 없다.**
+1. **고용·과금은 비추진이 정본이다.** [society 3차 답변 Q3-1](https://github.com/hs9147/society/blob/main/docs/work-order-answer-3.md)이 정본 판정을 내렸다 — 채널 에이전트 §5·§6은 확정이 아니라 조건부 구상이다. **에이전트의 파티 참여를 만들 사건 자체가 현재 계약에 없다.**
 2. 개발 기획서 §3 — 에이전트는 자문 참여자이지 실행 주체가 아니다. 파티 구성원의 참여·이탈과 자문 제공은 다른 종류의 사건이다.
 
 고용이 언젠가 확정되면 **별도 이벤트 유형**으로 오고, terra 규칙대로 `dataschema`가 오른다. terra의 처리 계획(지표 새 버전 + 이전 실행 유지, I-4)이 그때의 절차로 맞다.
